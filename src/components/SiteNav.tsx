@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { APP_CONFIG } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import LanguageSwitch from "./LanguageSwitch";
 
 export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t, isTibetan } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -40,17 +43,17 @@ export default function SiteNav() {
           <Link
             href="/"
             style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "1.35rem",
+              fontFamily: isTibetan ? "var(--font-tibetan), var(--font-serif)" : "var(--font-serif)",
+              fontSize: isTibetan ? "1.2rem" : "1.35rem",
               fontWeight: 700,
               color: "var(--color-maroon)",
               textDecoration: "none",
               letterSpacing: "-0.01em",
               flexShrink: 0,
             }}
-            aria-label={`${APP_CONFIG.doctor.name} Online Consultation — Home`}
+            aria-label={`${t.hero.doctorName} — Home`}
           >
-            {APP_CONFIG.doctor.name} Online Consultation
+            {isTibetan ? "སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས། དྲ་ཐོག་སྨན་བཅོས།" : `${APP_CONFIG.doctor.name} Online Consultation`}
           </Link>
 
           {/* Desktop nav */}
@@ -59,49 +62,57 @@ export default function SiteNav() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "2rem",
+              gap: "1.35rem",
             }}
           >
-            <NavLink href="/#consult-for">Consult For</NavLink>
-            <NavLink href="/#about">About</NavLink>
-            <NavLink href="/#how-it-works">How It Works</NavLink>
-            <NavLink href="/#consultations">Pricing & Details</NavLink>
+            <NavLink href="/#consult-for">{t.nav.consultFor}</NavLink>
+            <NavLink href="/#about">{t.nav.about}</NavLink>
+            <NavLink href="/#how-it-works">{t.nav.howItWorks}</NavLink>
+            <NavLink href="/#consultations">{t.nav.pricing}</NavLink>
+            <LanguageSwitch />
             <Link href="/book" className="btn btn-primary btn-sm" id="nav-book-btn">
-              Book Appointment
+              {t.nav.bookAppointment}
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            style={{
-              display: "none",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: "0.5rem",
-              color: "var(--color-charcoal)",
-            }}
-            id="mobile-menu-btn"
-          >
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {menuOpen ? (
-                <>
-                  <line x1="3" y1="3" x2="19" y2="19" />
-                  <line x1="19" y1="3" x2="3" y2="19" />
-                </>
-              ) : (
-                <>
-                  <line x1="2" y1="6" x2="20" y2="6" />
-                  <line x1="2" y1="11" x2="20" y2="11" />
-                  <line x1="2" y1="16" x2="20" y2="16" />
-                </>
-              )}
-            </svg>
-          </button>
+          {/* Mobile right items (compact switch + hamburger) */}
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }} className="mobile-nav-toggle-group">
+            <div className="mobile-lang-switch">
+              <LanguageSwitch variant="compact" />
+            </div>
+
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              style={{
+                display: "none",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                padding: "0.5rem",
+                color: "var(--color-charcoal)",
+              }}
+              id="mobile-menu-btn"
+            >
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                {menuOpen ? (
+                  <>
+                    <line x1="3" y1="3" x2="19" y2="19" />
+                    <line x1="19" y1="3" x2="3" y2="19" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="2" y1="6" x2="20" y2="6" />
+                    <line x1="2" y1="11" x2="20" y2="11" />
+                    <line x1="2" y1="16" x2="20" y2="16" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -116,10 +127,10 @@ export default function SiteNav() {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <MobileNavLink href="/#consult-for" onClick={() => setMenuOpen(false)}>Consult For</MobileNavLink>
-            <MobileNavLink href="/#about" onClick={() => setMenuOpen(false)}>About Dr. Tashi</MobileNavLink>
-            <MobileNavLink href="/#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</MobileNavLink>
-            <MobileNavLink href="/#consultations" onClick={() => setMenuOpen(false)}>Pricing & Details</MobileNavLink>
+            <MobileNavLink href="/#consult-for" onClick={() => setMenuOpen(false)}>{t.nav.consultFor}</MobileNavLink>
+            <MobileNavLink href="/#about" onClick={() => setMenuOpen(false)}>{t.nav.about}</MobileNavLink>
+            <MobileNavLink href="/#how-it-works" onClick={() => setMenuOpen(false)}>{t.nav.howItWorks}</MobileNavLink>
+            <MobileNavLink href="/#consultations" onClick={() => setMenuOpen(false)}>{t.nav.pricing}</MobileNavLink>
             <div style={{ paddingTop: "0.75rem" }}>
               <Link
                 href="/book"
@@ -127,7 +138,7 @@ export default function SiteNav() {
                 style={{ width: "100%", justifyContent: "center" }}
                 onClick={() => setMenuOpen(false)}
               >
-                Book Appointment
+                {t.nav.bookAppointment}
               </Link>
             </div>
           </div>

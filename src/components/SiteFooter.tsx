@@ -1,11 +1,13 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { APP_CONFIG } from "@/lib/config";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function SiteFooter() {
   const [currentYear, setCurrentYear] = useState(2026);
+  const { t, isTibetan } = useLanguage();
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -45,21 +47,20 @@ export default function SiteFooter() {
           <div>
             <p
               style={{
-                fontFamily: "var(--font-serif)",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)",
                 fontSize: "1.25rem",
-                fontWeight: 500,
+                fontWeight: 600,
                 color: "#fff",
                 marginBottom: "0.5rem",
               }}
             >
-              {APP_CONFIG.doctor.name}
+              {isTibetan ? t.footer.doctorName : APP_CONFIG.doctor.name}
             </p>
             <p style={{ fontSize: "0.875rem", lineHeight: 1.65, marginBottom: "0.75rem" }}>
-              Family Physician &amp; Clinical Sonologist.
-              Chief Medical Officer at Gaden Jangtse Hospital, Mundgod, Karnataka.
+              {t.footer.bioLine1}
             </p>
             <p style={{ fontSize: "0.8125rem", color: "rgba(255,255,255,0.6)", marginBottom: "1.25rem" }}>
-              Accessible, evidence-based online consultations via Google Meet.
+              {t.footer.bioLine2}
             </p>
             {/* Instagram link */}
             <a
@@ -98,7 +99,7 @@ export default function SiteFooter() {
           <div>
             <h3
               style={{
-                fontFamily: "var(--font-sans)",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-sans)",
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 letterSpacing: "0.12em",
@@ -107,16 +108,16 @@ export default function SiteFooter() {
                 marginBottom: "1rem",
               }}
             >
-              Navigation
+              {t.footer.quickLinks}
             </h3>
             <nav aria-label="Footer navigation">
               <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                 {[
-                  { label: "Consult For (Clinical Focus)", href: "/#consult-for" },
-                  { label: "About Dr. Dhondup Tashi", href: "/#about" },
-                  { label: "How It Works", href: "/#how-it-works" },
-                  { label: "Consultation Details & Fees", href: "/#consultations" },
-                  { label: "Book an Appointment", href: "/book" },
+                  { label: t.nav.consultFor, href: "/#consult-for" },
+                  { label: t.nav.about, href: "/#about" },
+                  { label: t.nav.howItWorks, href: "/#how-it-works" },
+                  { label: t.nav.pricing, href: "/#consultations" },
+                  { label: t.nav.bookAppointment, href: "/book" },
                 ].map((item) => (
                   <li key={item.href}>
                     <Link
@@ -140,7 +141,7 @@ export default function SiteFooter() {
           <div>
             <h3
               style={{
-                fontFamily: "var(--font-sans)",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-sans)",
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 letterSpacing: "0.12em",
@@ -149,14 +150,14 @@ export default function SiteFooter() {
                 marginBottom: "1rem",
               }}
             >
-              Policies
+              {isTibetan ? "སྒྲིག་གཞི་དང་སྲིད་བྱུས།" : "Policies"}
             </h3>
             <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {[
-                { label: "Privacy Policy", href: "/privacy" },
-                { label: "Terms of Service", href: "/terms" },
-                { label: "Cancellation & Refund Policy", href: "/cancellation-policy" },
-                { label: "Rescheduling Policy", href: "/rescheduling-policy" },
+                { label: isTibetan ? "གསང་རྒྱའི་སྲིད་བྱུས།" : "Privacy Policy", href: "/privacy" },
+                { label: isTibetan ? "ཞབས་ཞུའི་ཆ་རྐྱེན།" : "Terms of Service", href: "/terms" },
+                { label: isTibetan ? "ཕྱིར་འཐེན་དང་དངུལ་ལོག་སྲིད་བྱུས།" : "Cancellation & Refund Policy", href: "/cancellation-policy" },
+                { label: isTibetan ? "དུས་ཚོད་བརྗེ་འགྱུར་སྲིད་བྱུས།" : "Rescheduling Policy", href: "/rescheduling-policy" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link
@@ -179,7 +180,7 @@ export default function SiteFooter() {
           <div>
             <h3
               style={{
-                fontFamily: "var(--font-sans)",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-sans)",
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 letterSpacing: "0.12em",
@@ -188,14 +189,14 @@ export default function SiteFooter() {
                 marginBottom: "1rem",
               }}
             >
-              Consultation Hours
+              {t.footer.consultationHours}
             </h3>
             <p style={{ fontSize: "0.875rem", lineHeight: 1.75 }}>
-              Tuesday – Sunday via Google Meet (Mondays Off)
+              {isTibetan ? "གཟའ་མིག་དམར་ནས་ཉི་མ་བར་ Google Meet བརྒྱུད (གཟའ་ཟླ་བ་ངལ་གསོ)" : "Tuesday – Sunday via Google Meet (Mondays Off)"}
               <br />
-              6:30 PM – 8:30 PM IST
+              {isTibetan ? "དགོང་དྲོ་ཆུ་ཚོད་ ༦:༣༠ ནས་ ༨:༣༠ བར (IST)" : "6:30 PM – 8:30 PM IST"}
               <br />
-              {APP_CONFIG.consultationFeeDisplay} per session
+              {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : `${APP_CONFIG.consultationFeeDisplay} per session`}
             </p>
             <Link
               href="/book"
@@ -206,7 +207,7 @@ export default function SiteFooter() {
                 color: "#fff",
               }}
             >
-              Book Now
+              {isTibetan ? "དུས་ཚོད་མངགས་ཉོ།" : "Book Now"}
             </Link>
           </div>
         </div>
@@ -240,12 +241,12 @@ export default function SiteFooter() {
               lineHeight: 1.65,
             }}
           >
-            <strong style={{ color: "rgba(255,255,255,0.65)" }}>Medical Disclaimer:</strong>{" "}
-            The information on this website is for general informational purposes only and does not
-            constitute medical advice. Online consultations are not a substitute for in-person
-            emergency care. In case of a medical emergency, please contact your local emergency
-            services immediately. Confirmation of your appointment is subject to successful payment
-            verification.
+            <strong style={{ color: "rgba(255,255,255,0.65)" }}>
+              {isTibetan ? "སྨན་བཅོས་གསལ་བཤད། " : "Medical Disclaimer: "}
+            </strong>
+            {isTibetan
+              ? "དྲ་ཚིགས་འདིའི་ནང་གི་གནས་ཚུལ་རྣམས་སྤྱིར་བཏང་གོ་རྟོགས་སྤེལ་ཆེད་ཙམ་ཡིན་པས་སྨན་པའི་དངོས་སུ་བསྟེན་གཏུག་གི་ཚབ་མི་བྱེད། ཛ་དྲག་གི་ནད་གཞི་བྱུང་ཚེ་ཉེ་འཁོར་གྱི་ཛ་དྲག་སྨན་ཁང་དུ་འབྲེལ་གཏུག་གནང་རོགས། དུས་ཚོད་ངེས་གཏན་ནི་དངུལ་སྤྲོད་གཏན་འཁེལ་བྱུང་རྗེས་འབྱུང་རྒྱུ།"
+              : "The information on this website is for general informational purposes only and does not constitute medical advice. Online consultations are not a substitute for in-person emergency care. In case of a medical emergency, please contact your local emergency services immediately. Confirmation of your appointment is subject to successful payment verification."}
           </p>
         </div>
 
@@ -260,7 +261,7 @@ export default function SiteFooter() {
           }}
         >
           <p style={{ fontSize: "0.8125rem", color: "rgba(255,255,255,0.35)" }}>
-            © {currentYear} {APP_CONFIG.doctor.name}. All rights reserved.
+            © {currentYear} {isTibetan ? t.footer.doctorName : APP_CONFIG.doctor.name}. {t.footer.rights}
           </p>
           <Link
             href="/admin"
@@ -271,7 +272,7 @@ export default function SiteFooter() {
               letterSpacing: "0.02em",
             }}
           >
-            Physician Portal →
+            {isTibetan ? "སྨན་པའི་སྒོ་འབྱེད། →" : "Physician Portal →"}
           </Link>
         </div>
       </div>

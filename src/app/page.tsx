@@ -1,3 +1,5 @@
+"use client";
+
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import {
@@ -9,8 +11,11 @@ import {
 } from "@/components/HomeSections";
 import Link from "next/link";
 import { APP_CONFIG } from "@/lib/config";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function HomePage() {
+  const { isTibetan } = useLanguage();
+
   return (
     <>
       <SiteNav />
@@ -48,7 +53,7 @@ export default function HomePage() {
             style={{ width: "100%", justifyContent: "center" }}
             id="mobile-sticky-book-btn"
           >
-            Book an Appointment · {APP_CONFIG.consultationFeeDisplay}
+            {isTibetan ? "དུས་ཚོད་མངགས་ཉོ། · ₹༧༥༠" : `Book an Appointment · ${APP_CONFIG.consultationFeeDisplay}`}
           </Link>
           <Link
             href="/book?subsidy=financial-aid"
@@ -61,7 +66,7 @@ export default function HomePage() {
               padding: "0.15rem 0",
             }}
           >
-            🤝 Financially challenged or poor? Book Free Consultation (₹0)
+            {isTibetan ? "🤝 དཔལ་འབྱོར་དཀའ་ངལ་ཅན་ལ་རིན་མེད་སྨན་བཅོས། (₹༠)" : "🤝 Financially challenged or poor? Book Free Consultation (₹0)"}
           </Link>
         </div>
       </div>

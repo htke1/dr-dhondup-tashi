@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { APP_CONFIG } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import FamilyHeadIcon from "@/components/FamilyHeadIcon";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 /* =========================================================
    TYPES
@@ -59,6 +60,7 @@ const STEPS = [
    BOOKING PAGE
    ========================================================= */
 export default function BookingPage() {
+  const { t, isTibetan } = useLanguage();
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>("");
@@ -160,26 +162,15 @@ export default function BookingPage() {
                 }}
               >
                 <li>
-                  <Link href="/" style={{ color: "var(--color-charcoal-soft)", textDecoration: "none" }}>
-                    Home
-                  </Link>
+                  <Link href="/" style={{ color: "var(--color-charcoal-soft)", textDecoration: "none" }}>{t.nav.home}</Link>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page">Book Appointment</li>
+                <li aria-current="page">{t.nav.bookAppointment}</li>
               </ol>
             </nav>
-            <h1
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
-                color: "var(--color-charcoal)",
-                marginBottom: "0.25rem",
-              }}
-            >
-              Book a Consultation
-            </h1>
+            <h1 style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)", fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--color-charcoal)", marginBottom: "0.25rem" }}>{t.booking.title}</h1>
             <p style={{ color: "var(--color-charcoal-soft)", fontSize: "0.9rem" }}>
-              {APP_CONFIG.doctor.name} · {APP_CONFIG.consultationFeeDisplay} · {APP_CONFIG.appointmentDurationMinutes} minutes via Google Meet
+              {isTibetan ? t.footer.doctorName : APP_CONFIG.doctor.name} · {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : APP_CONFIG.consultationFeeDisplay} · {isTibetan ? "སྐར་མ་ ༢༠ རིང་ Google Meet བརྒྱུད" : `${APP_CONFIG.appointmentDurationMinutes} minutes via Google Meet`}
             </p>
           </div>
         </div>
@@ -188,7 +179,13 @@ export default function BookingPage() {
           {/* Progress stepper */}
           <div aria-label="Booking progress" style={{ marginBottom: "2.5rem" }}>
             <div className="stepper" role="list">
-              {STEPS.map((s, i) => (
+              {[
+  { label: isTibetan ? "ཚེས་གྲངས།" : "Date", step: 1 as Step },
+  { label: isTibetan ? "དུས་ཚོད།" : "Time", step: 2 as Step },
+  { label: isTibetan ? "ནད་པའི་གནས་ཚུལ།" : "Details", step: 3 as Step },
+  { label: isTibetan ? "བསྐྱར་ཞིབ།" : "Review", step: 4 as Step },
+  { label: isTibetan ? "ངེས་གཏན།" : "Confirmed", step: 5 as Step },
+].map((s, i) => (
                 <Fragment key={s.step}>
                   <div
                     className={cn(
@@ -289,15 +286,8 @@ export default function BookingPage() {
 /* =========================================================
    STEP 1: DATE SELECT
    ========================================================= */
-function StepDateSelect({
-  selectedDate,
-  onDateSelect,
-  onNext,
-}: {
-  selectedDate: string;
-  onDateSelect: (d: string) => void;
-  onNext: () => void;
-}) {
+function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: string; onDateSelect: (d: string) => void; onNext: () => void; }) {
+  const { t, isTibetan } = useLanguage();
   const [days, setDays] = useState<{ dateStr: string; label: string; subLabel: string; disabled: boolean; isOffDay?: boolean }[]>([]);
 
   useEffect(() => {
@@ -340,7 +330,7 @@ function StepDateSelect({
         Select a date
       </h2>
       <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1.5rem" }}>
-        Select a date to view available time slots in Indian Standard Time (IST). Mondays are clinic weekly off.
+        {isTibetan ? "རྒྱ་གར་དུས་ཚོད་ (IST) གཞིར་བཟུང་སྨན་བཅོས་བསྟེན་གཏུག་ཚེས་གྲངས་འདེམས་རོགས། གཟའ་ཟླ་བ་སྨན་ཁང་ངལ་གསོ་ཡིན།" : "Select a date to view available time slots in Indian Standard Time (IST). Mondays are clinic weekly off."}
       </p>
 
       <div
@@ -434,19 +424,8 @@ function StepDateSelect({
 /* =========================================================
    STEP 2: SLOT SELECT
    ========================================================= */
-function StepSlotSelect({
-  selectedDate,
-  selectedSlot,
-  onSlotSelect,
-  onBack,
-  onNext,
-}: {
-  selectedDate: string;
-  selectedSlot: SelectedSlot | null;
-  onSlotSelect: (s: SelectedSlot) => void;
-  onBack: () => void;
-  onNext: () => void;
-}) {
+function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNext }: { selectedDate: string; selectedSlot: SelectedSlot | null; onSlotSelect: (s: SelectedSlot) => void; onBack: () => void; onNext: () => void; }) {
+  const { t, isTibetan } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [slotData, setSlotData] = useState<{
     slotTime: string;
@@ -621,17 +600,8 @@ function StepSlotSelect({
 /* =========================================================
    STEP 3: PATIENT DETAILS FORM
    ========================================================= */
-function StepPatientDetails({
-  data,
-  onDataChange,
-  onBack,
-  onNext,
-}: {
-  data: PatientFormData;
-  onDataChange: (d: PatientFormData) => void;
-  onBack: () => void;
-  onNext: () => void;
-}) {
+function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: PatientFormData; onDataChange: (d: PatientFormData) => void; onBack: () => void; onNext: () => void; }) {
+  const { t, isTibetan } = useLanguage();
   const [errors, setErrors] = useState<Partial<Record<keyof PatientFormData, string>>>({});
 
   const update = (field: keyof PatientFormData, value: any) => {
@@ -678,7 +648,7 @@ function StepPatientDetails({
         Your details
       </h2>
       <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1.75rem" }}>
-        Fields marked <span style={{ color: "var(--color-maroon)" }}>*</span> are required.
+        {isTibetan ? "* རྟགས་ཅན་རྣམས་ངེས་པར་དུ་སྐོང་དགོས།" : <>Fields marked <span style={{ color: "var(--color-maroon)" }}>*</span> are required.</>}
       </p>
 
       <form onSubmit={(e) => { e.preventDefault(); handleNext(); }} noValidate>
@@ -693,7 +663,7 @@ function StepPatientDetails({
               type="text"
               autoComplete="name"
               className={cn("form-input", errors.fullName && "form-input-error")}
-              placeholder="e.g. Tenzin Norbu"
+              placeholder={isTibetan ? "དཔེར་ན། བསྟན་འཛིན་ནོར་བུ།" : "e.g. Tenzin Norbu"}
               value={data.fullName}
               onChange={(e) => update("fullName", e.target.value)}
               maxLength={100}
@@ -753,7 +723,7 @@ function StepPatientDetails({
               aria-describedby="emailAddress-hint"
             />
             <span id="emailAddress-hint" className="form-hint">
-              Your confirmation and Google Meet link will be sent here.
+              {t.booking.emailHint}
             </span>
             {errors.emailAddress && (
               <span className="form-error" role="alert">
@@ -792,7 +762,7 @@ function StepPatientDetails({
           {/* Reason */}
           <div className="form-group">
             <label htmlFor="reasonForConsultation" className="form-label" style={{ marginBottom: "0.35rem" }}>
-              Reason for consultation <span style={{ color: "var(--color-charcoal-muted)", fontWeight: 400 }}>(optional)</span>
+              {t.booking.symptoms} <span style={{ color: "var(--color-charcoal-muted)", fontWeight: 400 }}>({isTibetan ? "འདེམས་ཁ" : "optional"})</span>
             </label>
 
             {/* Quick Topic Chips from Clinical Expertise */}
@@ -850,7 +820,7 @@ function StepPatientDetails({
             <textarea
               id="reasonForConsultation"
               className="form-input"
-              placeholder="Click topics above or describe your symptoms / reports..."
+              placeholder={t.booking.symptomsPlaceholder}
               value={data.reasonForConsultation}
               onChange={(e) => update("reasonForConsultation", e.target.value)}
               maxLength={500}
@@ -978,7 +948,7 @@ function StepPatientDetails({
           {/* Language preference */}
           <div className="form-group">
             <label htmlFor="preferredLanguage" className="form-label">
-              Preferred consultation language <span style={{ color: "var(--color-charcoal-muted)", fontWeight: 400 }}>(optional)</span>
+              {t.booking.language} <span style={{ color: "var(--color-charcoal-muted)", fontWeight: 400 }}>({isTibetan ? "འདེམས་ཁ" : "optional"})</span>
             </label>
             <select
               id="preferredLanguage"
@@ -1036,14 +1006,14 @@ function StepPatientDetails({
                     🤝
                   </span>
                   <span className="booking-subsidy-title" style={{ color: data.isFinancialAid ? "#065F46" : "var(--color-charcoal)" }}>
-                    Financially Challenged or Low Income?
+                    {t.booking.financialSupportBannerTitle}
                   </span>
                   <span className="booking-subsidy-badge" style={{ background: "#D1FAE5", color: "#065F46" }}>
-                    100% Free Consultation · ₹0
+                    {t.booking.financialSupportActiveBadge}
                   </span>
                 </label>
                 <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", lineHeight: 1.5, margin: "0.25rem 0 0" }}>
-                  Dr. Dhondup Tashi provides free medical consultation for patients and families facing financial hardship. If you cannot afford the fee, this consultation is provided at ₹0 with no payment required.
+                  {t.booking.financialSupportBannerDesc}
                 </p>
               </div>
             </div>
@@ -1143,21 +1113,8 @@ function StepPatientDetails({
 /* =========================================================
    STEP 4: REVIEW & PAY
    ========================================================= */
-function StepReview({
-  slot,
-  patient,
-  onBack,
-  onConfirmed,
-  onCancelBooking,
-  onUpdatePatient,
-}: {
-  slot: SelectedSlot;
-  patient: PatientFormData;
-  onBack: () => void;
-  onConfirmed: (appointment: any) => void;
-  onCancelBooking?: () => void;
-  onUpdatePatient?: (key: keyof PatientFormData, val: any) => void;
-}) {
+function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpdatePatient }: { slot: SelectedSlot; patient: PatientFormData; onBack: () => void; onConfirmed: (appointment: any) => void; onCancelBooking?: () => void; onUpdatePatient?: (key: keyof PatientFormData, val: any) => void; }) {
+  const { t, isTibetan } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -2804,7 +2761,7 @@ function StepReview({
         disabled={submitting}
         id="pay-btn"
       >
-        {submitting ? isEffectiveFree ? "Confirming your free consultation..." : "Generating payment request..." : isEffectiveFree ? "Confirm Free Consultation (₹0)"
+        {submitting ? isEffectiveFree ? "Confirming your free consultation..." : "Generating payment request..." : isEffectiveFree ? "{t.booking.confirmFreeBtn}"
             : APP_CONFIG.payment.mode === "upi_qr"
               ? `Proceed to Pay via UPI QR — ${patient.isFamilyHeadDiscount ? APP_CONFIG.familyHeadSubsidy.feeDisplay : APP_CONFIG.consultationFeeDisplay}`
               : `Proceed to Payment — ${patient.isFamilyHeadDiscount ? APP_CONFIG.familyHeadSubsidy.feeDisplay : APP_CONFIG.consultationFeeDisplay}`}
@@ -2849,15 +2806,8 @@ function StepReview({
 /* =========================================================
    STEP 5: CONFIRMED
    ========================================================= */
-function StepConfirmed({
-  appointment,
-  slot,
-  patient,
-}: {
-  appointment: any;
-  slot: SelectedSlot;
-  patient: PatientFormData;
-}) {
+function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot: SelectedSlot; patient: PatientFormData; }) {
+  const { t, isTibetan } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const displayDate = new Date(slot.date + "T00:00:00").toLocaleDateString("en-IN", {

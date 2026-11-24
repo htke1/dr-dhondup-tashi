@@ -1,12 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { APP_CONFIG } from "@/lib/config";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import FamilyHeadIcon from "@/components/FamilyHeadIcon";
 
 /* =========================================================
    HERO SECTION
    ========================================================= */
 export function HeroSection() {
+  const { t, isTibetan } = useLanguage();
   return (
     <section
       className="hero-section"
@@ -53,7 +57,7 @@ export function HeroSection() {
                   color: "var(--color-saffron)",
                 }}
               >
-                Award winning physician 21+ years of experience
+                {t.hero.awardEyebrow}
               </span>
             </div>
 
@@ -165,7 +169,7 @@ export function HeroSection() {
                   borderRadius: "var(--radius-full)",
                 }}
               >
-                <span>About the Doctor</span>
+                <span>{t.hero.aboutDocBtn}</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>
@@ -186,7 +190,7 @@ export function HeroSection() {
                 padding: "0.6rem 1rem",
               }}
             >
-              Dedicated online consultation for Tibetan, Ladakhi, Lahaul-Spiti and Monpa communities.
+              {t.hero.tagline}
             </p>
 
             {/* Fee + duration badges */}
@@ -204,28 +208,28 @@ export function HeroSection() {
                   <line x1="12" y1="8" x2="12" y2="12"/>
                   <line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
-                {APP_CONFIG.consultationFeeDisplay} per consultation
+                {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : `${APP_CONFIG.consultationFeeDisplay} per consultation`}
               </span>
               <span className="badge badge-saffron" style={{ fontSize: "0.85rem", padding: "0.35rem 0.85rem" }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"/>
                   <polyline points="12 6 12 12 16 14"/>
                 </svg>
-                {APP_CONFIG.appointmentDurationMinutes} minutes
+                {isTibetan ? "སྐར་མ་ ༢༠ རིང་" : `${APP_CONFIG.appointmentDurationMinutes} minutes`}
               </span>
               <span className="badge badge-saffron" style={{ fontSize: "0.85rem", padding: "0.35rem 0.85rem" }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                   <polygon points="23 7 16 12 23 17 23 7"/>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
-                Live Video via Google Meet
+                {t.hero.videoBadge}
               </span>
             </div>
 
             {/* CTAs */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", alignItems: "center" }}>
               <Link href="/book" className="btn btn-primary btn-lg" id="hero-book-btn">
-                Book a Consultation
+                {isTibetan ? "དུས་ཚོད་མངགས་ཉོ། · ₹༧༥༠" : "Book a Consultation"}
               </Link>
               <Link
                 href="/book?subsidy=financial-aid"
@@ -242,10 +246,10 @@ export function HeroSection() {
                 }}
               >
                 <span aria-hidden="true">🤝</span>
-                <span>Free Consultation (Financially Challenged &amp; Poor)</span>
+                <span>{isTibetan ? "དཔལ་འབྱོར་དཀའ་ངལ་ཅན་ལ་རིན་མེད་སྨན་བཅོས། (₹༠)" : "Free Consultation (Financially Challenged & Poor)"}</span>
               </Link>
               <Link href="#consult-for" className="btn btn-ghost btn-sm" style={{ color: "var(--color-charcoal-muted)" }}>
-                View Clinical Expertise &rarr;
+                {t.hero.viewExpertise}
               </Link>
             </div>
 
@@ -263,7 +267,7 @@ export function HeroSection() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              Secure Payment &middot; Instant Google Meet Link &middot; Email Confirmation
+              {t.hero.trustNote}
             </p>
           </div>
 
@@ -369,6 +373,7 @@ export function HeroSection() {
    CONSULT FOR / CLINICAL EXPERTISE SECTION
    ========================================================= */
 export function ConsultForSection() {
+  const { t, isTibetan } = useLanguage();
   const consultAreas = [
     {
       title: "General Medical & Chronic Disease Management",
@@ -500,7 +505,7 @@ export function ConsultForSection() {
             <div className="divider-ornament-inner" />
           </div>
           <p style={{ maxWidth: "680px", margin: "0 auto", color: "var(--color-charcoal-soft)", fontSize: "1rem" }}>
-            Dr. Dhondup Tashi provides evidence-based clinical consultations, medical second opinions, chronic care planning, and diagnostic report reviews for Tibetan, Ladakhi, Lahaul-Spiti and Monpa communities.
+            {t.consultFor.subtitle}
           </p>
         </div>
 
@@ -512,7 +517,7 @@ export function ConsultForSection() {
             gap: "1.5rem",
           }}
         >
-          {consultAreas.map((area) => (
+          {consultAreas.map((area, i) => (
             <div
               key={area.title}
               className="card card-padded"
@@ -634,6 +639,7 @@ export function ConsultForSection() {
    HOW IT WORKS SECTION
    ========================================================= */
 export function HowItWorksSection() {
+  const { t, isTibetan } = useLanguage();
   const steps = [
     {
       number: "01",
@@ -683,13 +689,13 @@ export function HowItWorksSection() {
     >
       <div className="container">
         <div className="section-header">
-          <span className="section-eyebrow">Simple & Transparent</span>
-          <h2 id="how-it-works-heading">How Online Consultation Works</h2>
+          <span className="section-eyebrow">{isTibetan ? "གོ་རིམ་གསུམ།" : "Simple & Transparent"}</span>
+          <h2 id="how-it-works-heading">{t.howItWorks.title}</h2>
           <div className="divider-ornament" aria-hidden="true" style={{ justifyContent: "center" }}>
             <div className="divider-ornament-inner" />
           </div>
           <p style={{ maxWidth: "520px", margin: "0 auto", color: "var(--color-charcoal-soft)" }}>
-            Book your appointment directly without creating an account.
+            {t.howItWorks.subtitle}
           </p>
         </div>
 
@@ -766,6 +772,7 @@ export function HowItWorksSection() {
    ABOUT / BIOGRAPHY SECTION
    ========================================================= */
 export function AboutSection() {
+  const { t, isTibetan } = useLanguage();
   return (
     <section
       className="section"
@@ -775,7 +782,7 @@ export function AboutSection() {
       <div className="container">
         {/* Mobile-Only Header: Displays cleanly before the photo on compact screens */}
         <div className="about-mobile-header">
-          <span className="section-eyebrow">Biography &amp; Qualifications</span>
+          <span className="section-eyebrow">{t.about.eyebrow}</span>
           <h2 style={{ marginBottom: "0.35rem", fontSize: "clamp(1.75rem, 5vw, 2.2rem)" }}>
             {APP_CONFIG.doctor.name}
           </h2>
@@ -881,29 +888,37 @@ export function AboutSection() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1.125rem", fontSize: "0.95rem", lineHeight: 1.65, color: "var(--color-charcoal)" }}>
-              <p>
-                <strong>Dr. Dhondup Tashi</strong> is a <strong>Senior Consultant Family Physician</strong> with <strong>more than 21 years of clinical experience</strong>. He serves as <strong>Chief Medical Officer at Gaden Jangtse Hospital</strong>, a charitable community hospital in Mundgod, Karnataka, India. Since 2015, he is serving as the <strong>Health Chair of RDTS</strong> and recently appointed as <strong>advisor to the Health Advisory Committee of the Department of Health, Central Tibetan Administration (CTA), Dharamsala</strong>.
-              </p>
-
-              <p>
-                He earned his <strong>MBBS from Indira Gandhi Medical College, Shimla</strong>, and completed a <strong>Master&apos;s degree in Family Medicine with distinction at Christian Medical College (CMC), Vellore</strong>. He has also received postgraduate training in <strong>Rural Surgery and Clinical Ultrasonography</strong> and is a certified and registered <strong>Clinical Sonologist</strong>. In addition, he provides ultrasound services as a visiting consultant at Jyoti Health Center in Mundgod.
-              </p>
-
-              <p>
-                Dr. Tashi completed advanced training in echocardiography at <strong>Taipei Veterans General Hospital (TVGH), Taiwan</strong>, where he was subsequently honoured as an <strong>International Goodwill Ambassador</strong>.
-              </p>
-
-              <p>
-                His clinical interests and extensive experience include <strong>lifestyle-related diseases, liver and gastrointestinal disorders, preventive healthcare, primary care, and community medicine</strong>.
-              </p>
-
-              <p>
-                A dedicated advocate for rural and community health, Dr. Tashi has led pioneering initiatives focused on the prevention and treatment of <strong>chronic Hepatitis B, Stomach Cancer, Diabetes, and Kidney Diseases</strong>, and helped establish the <strong>first dialysis unit in the Tibetan refugee community</strong>. He has also contributed to medical education by mentoring young Tibetan doctors and facilitating rural medicine electives for international medical students.
-              </p>
-
-              <p style={{ fontStyle: "italic", color: "var(--color-charcoal-mid)" }}>
-                Dr. Tashi is committed to providing accessible, evidence-based, and compassionate healthcare. He is passionate about empowering patients through health education and improving the quality of medical care in underserved communities.
-              </p>
+              {isTibetan ? (
+                <>
+                  <p style={{ fontSize: "1.05rem", lineHeight: 1.75 }}>
+                    <strong>{t.about.title}</strong> {t.about.bioParagraph1}
+                  </p>
+                  <p style={{ fontSize: "1.05rem", lineHeight: 1.75 }}>
+                    {t.about.bioParagraph2}
+                  </p>
+                  <p style={{ fontSize: "1.05rem", lineHeight: 1.75 }}>
+                    {t.about.bioParagraph3}
+                  </p>
+                  <p style={{ fontSize: "1.05rem", lineHeight: 1.75 }}>
+                    {t.about.bioParagraph4}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    <strong>Dr. Dhondup Tashi</strong> is a <strong>Senior Consultant Family Physician</strong> with <strong>more than 21 years of clinical experience</strong>. He serves as <strong>Chief Medical Officer at Gaden Jangtse Hospital</strong>, a charitable community hospital in Mundgod, Karnataka, India. Since 2015, he is serving as the <strong>Health Chair of RDTS</strong> and advisor to the Health Advisory Committee of the Department of Health, Central Tibetan Administration (CTA), Dharamsala.
+                  </p>
+                  <p>
+                    He earned his <strong>MBBS from Indira Gandhi Medical College, Shimla</strong>, and completed a <strong>Master&apos;s degree in Family Medicine with distinction at Christian Medical College (CMC), Vellore</strong>. He has also received postgraduate training in <strong>Rural Surgery and Clinical Ultrasonography</strong> and is a certified and registered <strong>Clinical Sonologist</strong>.
+                  </p>
+                  <p>
+                    Dr. Tashi completed advanced training in echocardiography at <strong>Taipei Veterans General Hospital (TVGH), Taiwan</strong>, where he was subsequently honoured as an <strong>International Goodwill Ambassador</strong>.
+                  </p>
+                  <p>
+                    A dedicated advocate for rural and community health, Dr. Tashi led pioneering initiatives on <strong>Hepatitis B, Stomach Cancer, Diabetes, and Kidney Diseases</strong>, and helped establish the <strong>first dialysis unit in the Tibetan refugee community</strong>.
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Structured Credentials Grid */}
@@ -1028,6 +1043,7 @@ export function AboutSection() {
    CONSULTATION INFO SECTION
    ========================================================= */
 export function ConsultationInfoSection() {
+  const { t, isTibetan } = useLanguage();
   const infoItems = [
     {
       label: "Consultation Format",
@@ -1082,7 +1098,7 @@ export function ConsultationInfoSection() {
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Patient Information</span>
-          <h2 id="consultation-heading">Consultation Details & Booking Rules</h2>
+          <h2 id="consultation-heading">{t.pricing.title}</h2>
           <div className="divider-ornament" aria-hidden="true" style={{ justifyContent: "center" }}>
             <div className="divider-ornament-inner" />
           </div>
@@ -1213,10 +1229,10 @@ export function ConsultationInfoSection() {
           </svg>
           <div>
             <p style={{ fontWeight: 600, color: "var(--color-maroon)", marginBottom: "0.25rem", fontSize: "0.95rem" }}>
-              Instant Confirmation & Rescheduling Policy
+              {t.pricing.policyTitle}
             </p>
             <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", lineHeight: 1.5, margin: 0 }}>
-              Your appointment is guaranteed and your Google Meet room created the moment your payment completes. Self-service rescheduling is permitted up to 6 hours before your session. Full refunds are available with at least 48 hours notice.
+              {t.pricing.policyDesc}
             </p>
           </div>
         </div>
@@ -1239,7 +1255,7 @@ export function ConsultationInfoSection() {
           </div>
 
           <p className="family-initiative-body">
-            Dr. Dhondup Tashi believes that financial limitations should never prevent anyone from getting expert medical care. If you or your family are economically challenged or unable to afford the fee, you are warmly welcome to book a free consultation with zero payment.
+            {t.communityCare.desc}
           </p>
 
           <div className="family-initiative-actions">
@@ -1248,10 +1264,10 @@ export function ConsultationInfoSection() {
               className="btn btn-primary btn-sm"
               style={{ textDecoration: "none" }}
             >
-              Book Free Consultation (Financial Hardship) &rarr;
+              {t.communityCare.cta}
             </Link>
             <span className="family-initiative-hint">
-              No coupon code required · Immediate confirmed booking
+              {t.communityCare.hint}
             </span>
           </div>
         </div>

@@ -34,6 +34,7 @@
   /* Typography */
   --font-serif:   'Cormorant Garamond', Georgia, serif;
   --font-sans:    'Inter', system-ui, sans-serif;
+  --font-tibetan: 'Noto Sans Tibetan', 'Jomolhari', 'Microsoft Himalaya', system-ui, sans-serif;
 
   /* Spacing scale */
   --space-xs:   0.25rem;
@@ -1533,3 +1534,30 @@ p {
   }
 }
 
+
+
+/* Tibetan Language Mode Styling */
+[data-lang="bo"] {
+  font-family: var(--font-tibetan), var(--font-sans);
+}
+
+[data-lang="bo"] h1,
+[data-lang="bo"] h2,
+[data-lang="bo"] h3,
+[data-lang="bo"] h4 {
+  font-family: var(--font-tibetan), var(--font-serif);
+  line-height: 1.45;
+}
+
+.font-tibetan {
+  font-family: var(--font-tibetan), var(--font-sans);
+}
+
+.mobile-lang-switch {
+  display: none;
+}
+@media (max-width: 768px) {
+  .mobile-lang-switch {
+    display: flex;
+  }
+}
