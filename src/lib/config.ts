@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Central application configuration.
  * All business-critical settings live here so they are never scattered
  * across components.  Database-backed settings will supersede these
@@ -82,10 +82,10 @@ export const APP_CONFIG = {
   timezone: "Asia/Kolkata" as const,
 
   /** Consultation fee in INR */
-  consultationFee: 480,
-  consultationFeeINR: 480,
+  consultationFee: 750,
+  consultationFeeINR: 750,
   /** Human-readable fee string */
-  consultationFeeDisplay: "₹480",
+  consultationFeeDisplay: "₹750",
 
   /** Payment Gateway & UPI Configuration */
   payment: {
@@ -103,17 +103,28 @@ export const APP_CONFIG = {
     enabled: false,
     discountPercent: 41,
     fee: 500,
-    feeDisplay: "₹500",
+    feeDisplay: "â‚¹500",
     name: "Family Head & Father Health Initiative",
     rationale:
       "Dr. Dhondup Tashi's clinical observation through years of practice: Fathers and family heads frequently delay medical attention until illnesses reach late stages. We offer this clinical subsidy to encourage early diagnosis and timely care.",
   },
 
-  /** First Consultation Complimentary Initiative (100% Free / ₹0) */
+  /** Free Consultation for Financially Challenged & Underprivileged Patients */
+  financialAidSubsidy: {
+    enabled: true,
+    fee: 0,
+    feeDisplay: "FREE (â‚¹0)",
+    name: "Community Care & Financial Support",
+    badgeText: "Free Consultation Â· Financially Challenged & Poor",
+    description:
+      "Dr. Dhondup Tashi believes medical care must be accessible to everyone regardless of economic situation. Patients facing financial hardship or unable to afford the consultation fee are provided 100% free medical consultation (â‚¹0).",
+  },
+
+  /** First Consultation Complimentary Initiative (100% Free / â‚¹0) */
   firstConsultationFree: {
     enabled: false,
     fee: 0,
-    feeDisplay: "FREE (₹0)",
+    feeDisplay: "FREE (â‚¹0)",
     badgeText: "1st Consultation Complimentary",
     name: "Introductory Consultation Offer",
     description: "Dr. Dhondup Tashi is pleased to offer your first introductory consultation free of charge.",
@@ -122,12 +133,12 @@ export const APP_CONFIG = {
 
   /** Daily appointment slots (times in HH:mm, 24-hour, Asia/Kolkata) - 6 slots from 6:30 PM to 8:30 PM */
   slots: [
-    { id: "18:30", startHHmm: "18:30", endHHmm: "18:50", label: "6:30 PM – 6:50 PM" },
-    { id: "18:50", startHHmm: "18:50", endHHmm: "19:10", label: "6:50 PM – 7:10 PM" },
-    { id: "19:10", startHHmm: "19:10", endHHmm: "19:30", label: "7:10 PM – 7:30 PM" },
-    { id: "19:30", startHHmm: "19:30", endHHmm: "19:50", label: "7:30 PM – 7:50 PM" },
-    { id: "19:50", startHHmm: "19:50", endHHmm: "20:10", label: "7:50 PM – 8:10 PM" },
-    { id: "20:10", startHHmm: "20:10", endHHmm: "20:30", label: "8:10 PM – 8:30 PM" },
+    { id: "18:30", startHHmm: "18:30", endHHmm: "18:50", label: "6:30 PM â€“ 6:50 PM" },
+    { id: "18:50", startHHmm: "18:50", endHHmm: "19:10", label: "6:50 PM â€“ 7:10 PM" },
+    { id: "19:10", startHHmm: "19:10", endHHmm: "19:30", label: "7:10 PM â€“ 7:30 PM" },
+    { id: "19:30", startHHmm: "19:30", endHHmm: "19:50", label: "7:30 PM â€“ 7:50 PM" },
+    { id: "19:50", startHHmm: "19:50", endHHmm: "20:10", label: "7:50 PM â€“ 8:10 PM" },
+    { id: "20:10", startHHmm: "20:10", endHHmm: "20:30", label: "8:10 PM â€“ 8:30 PM" },
   ],
 
   /** Same-day booking cutoff (HH:mm, 24-hour, Asia/Kolkata) */
@@ -158,7 +169,7 @@ export const APP_CONFIG = {
   /** Reminder email: sent approximately this many hours before appointment */
   reminderHoursBefore: 24,
 
-  /** Contact information placeholders — replace before production */
+  /** Contact information placeholders â€” replace before production */
   contact: {
     email: "contact@drdhondupconsultation.in",
     phone: "+91 XXXXX XXXXX",
@@ -166,3 +177,4 @@ export const APP_CONFIG = {
 } as const;
 
 export type SlotConfig = (typeof APP_CONFIG.slots)[number];
+

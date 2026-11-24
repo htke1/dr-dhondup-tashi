@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkFirstConsultationEligibility } from "@/lib/patient-eligibility";
 import { APP_CONFIG } from "@/lib/config";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { name, phone, email, isFamilyHeadDiscount } = body;
+    const { name, isFinancialAid } = body;
 
     if (!name || typeof name !== "string") {
       return NextResponse.json(
@@ -14,29 +13,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const eligibility = await checkFirstConsultationEligibility(
-      name,
-      phone || "",
-      email || ""
-    );
+    const standardFee = APP_CONFIG.consultationFee;
+    const standardFeeDisplay = APP_CONFIG.consultationFeeDisplay;
 
-    const standardFee = isFamilyHeadDiscount
-      ? APP_CONFIG.familyHeadSubsidy.fee
-      : APP_CONFIG.consultationFee;
-    const standardFeeDisplay = isFamilyHeadDiscount
-      ? APP_CONFIG.familyHeadSubsidy.feeDisplay
-      : APP_CONFIG.consultationFeeDisplay;
-
-    if (eligibility.isFirstFree) {
+    if (isFinancialAid) {
       return NextResponse.json({
-        isFirstFree: true,
+        isFirstFree: true, // indicates free waiver
         fee: 0,
         feeDisplay: "FREE (₹0)",
         originalFee: standardFee,
         originalFeeDisplay: standardFeeDisplay,
-        badgeText: APP_CONFIG.firstConsultationFree.badgeText,
-        description: APP_CONFIG.firstConsultationFree.description,
-        message: "You are eligible for Dr. Dhondup Tashi's complimentary introductory consultation!",
+        badgeText: APP_CONFIG.financialAidSubsidy.badgeText,
+        description: APP_CONFIG.financialAidSubsidy.description,
+        message: "You have selected Dr. Dhondup Tashi's Community Care free consultation for financially challenged patients.",
       });
     }
 
@@ -46,7 +35,7 @@ export async function POST(request: NextRequest) {
       feeDisplay: standardFeeDisplay,
       originalFee: standardFee,
       originalFeeDisplay: standardFeeDisplay,
-      reason: eligibility.reason || "Returning patient.",
+      reason: "Standard consultation fee applies.",
     });
   } catch (err) {
     console.error("Error in /api/appointments/check-eligibility:", err);

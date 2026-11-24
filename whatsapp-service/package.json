@@ -1,0 +1,40 @@
+{
+  "name": "whatsapp-service",
+  "version": "1.0.0",
+  "description": "Self-hosted WhatsApp notification microservice powered by Baileys",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "daemon:start": "pm2 start ecosystem.config.cjs",
+    "daemon:stop": "pm2 stop whatsapp-notification-service",
+    "daemon:restart": "pm2 restart whatsapp-notification-service",
+    "daemon:logs": "pm2 logs whatsapp-notification-service",
+    "daemon:status": "pm2 status"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^6.7.24",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.13",
+    "pino": "^9.0.0",
+    "pino-pretty": "^11.0.0",
+    "qrcode": "^1.5.3",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.12.7",
+    "@types/nodemailer": "^6.4.14",
+    "@types/qrcode": "^1.5.5",
+    "@types/qrcode-terminal": "^0.12.2",
+    "pm2": "^7.1.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.4.5"
+  }
+}
+

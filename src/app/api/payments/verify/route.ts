@@ -4,6 +4,7 @@ import { getAdminSupabase } from "@/lib/supabase/admin";
 import { APP_CONFIG } from "@/lib/config";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
+import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
 
 export async function POST(request: NextRequest) {
   try {
@@ -174,6 +175,20 @@ export async function POST(request: NextRequest) {
       ]);
     } catch (emailErr) {
       console.error("Non-fatal email dispatch error:", emailErr);
+    }
+
+    // Non-blocking automated WhatsApp confirmation
+    if (patientPhone) {
+      sendWhatsAppBookingConfirmation({
+        patientName,
+        patientPhone,
+        appointmentDate,
+        slotTime,
+        googleMeetLink: meetLink,
+        bookingRef: appointmentId?.slice(0, 8)?.toUpperCase(),
+        consultationFee: appointmentData?.consultation_fee || APP_CONFIG.consultationFee,
+        preferredLanguage,
+      }).catch((waErr) => console.warn("WhatsApp notification error:", waErr));
     }
 
     const finalAppointment = appointmentData || {

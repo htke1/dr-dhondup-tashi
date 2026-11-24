@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # WhatsApp Baileys Notification Microservice
+  whatsapp-service:
+    build:
+      context: ./whatsapp-service
+      dockerfile: Dockerfile
+    container_name: drdhondup-whatsapp-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - WHATSAPP_SERVICE_API_KEY=${WHATSAPP_SERVICE_API_KEY:-drdhondup_wa_internal_sec_2026}
+      - AUTH_DIR=/app/auth_info_baileys
+      - WHATSAPP_ADMIN_PHONE=6006157145
+      - ALERT_EMAIL=${ALERT_EMAIL:-sheraptenzin98@gmail.com}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - EMAIL_FROM=${EMAIL_FROM}
+    volumes:
+      - ./whatsapp-service/auth_info_baileys:/app/auth_info_baileys
+    networks:
+      - drdhondup-network
+
+  # Main Next.js Website
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drdhondup-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://drdhondupconsultation.in}
+      - WHATSAPP_SERVICE_URL=http://whatsapp-service:3001
+      - WHATSAPP_SERVICE_API_KEY=${WHATSAPP_SERVICE_API_KEY:-drdhondup_wa_internal_sec_2026}
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - ADMIN_NOTIFICATION_EMAIL=${ADMIN_NOTIFICATION_EMAIL}
+      - DOCTOR_NOTIFICATION_EMAIL=${DOCTOR_NOTIFICATION_EMAIL}
+    depends_on:
+      - whatsapp-service
+    networks:
+      - drdhondup-network
+
+networks:
+  drdhondup-network:
+    driver: bridge
+

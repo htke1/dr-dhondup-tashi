@@ -43,4 +43,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# WhatsApp service session credentials & build artifacts
+auth_info_baileys/
+**/auth_info_baileys/
+whatsapp-service/dist/
+whatsapp-service/node_modules/
+
 .vercel

@@ -3,6 +3,7 @@ import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
+import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
 
 /**
  * POST /api/admin/appointments/[id]/confirm
@@ -152,6 +153,20 @@ export async function POST(
       });
     } catch (docEmailErr) {
       console.warn("Error sending doctor notification email:", docEmailErr);
+    }
+
+    // 5. Send non-blocking automated WhatsApp confirmation
+    if (patientPhone) {
+      sendWhatsAppBookingConfirmation({
+        patientName,
+        patientPhone,
+        appointmentDate,
+        slotTime,
+        googleMeetLink: meetLink,
+        bookingRef: appointmentId?.slice(0, 8)?.toUpperCase(),
+        consultationFee: updatedApt?.consultation_fee,
+        preferredLanguage: language,
+      }).catch((waErr) => console.warn("WhatsApp notification error:", waErr));
     }
 
     return NextResponse.json({

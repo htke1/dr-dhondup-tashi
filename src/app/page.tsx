@@ -41,14 +41,29 @@ export default function HomePage() {
 
       {/* Mobile persistent booking CTA */}
       <div className="mobile-booking-cta" role="complementary" aria-label="Book an appointment">
-        <Link
-          href="/book"
-          className="btn btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          id="mobile-sticky-book-btn"
-        >
-          Book an Appointment · {APP_CONFIG.consultationFeeDisplay}
-        </Link>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", width: "100%" }}>
+          <Link
+            href="/book"
+            className="btn btn-primary"
+            style={{ width: "100%", justifyContent: "center" }}
+            id="mobile-sticky-book-btn"
+          >
+            Book an Appointment · {APP_CONFIG.consultationFeeDisplay}
+          </Link>
+          <Link
+            href="/book?subsidy=financial-aid"
+            style={{
+              textAlign: "center",
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              color: "var(--color-maroon)",
+              textDecoration: "underline",
+              padding: "0.15rem 0",
+            }}
+          >
+            🤝 Financially challenged or poor? Book Free Consultation (₹0)
+          </Link>
+        </div>
       </div>
 
       <SiteFooter />

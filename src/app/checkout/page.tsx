@@ -13,7 +13,7 @@ declare global {
 }
 
 export default function StandardCheckoutPage() {
-  const [amountInRupees, setAmountInRupees] = useState<number>(850);
+  const [amountInRupees, setAmountInRupees] = useState<number>(750);
   const [customerName, setCustomerName] = useState<string>("Tenzin Norbu");
   const [customerEmail, setCustomerEmail] = useState<string>("patient@example.com");
   const [customerPhone, setCustomerPhone] = useState<string>("9845012345");
@@ -451,10 +451,10 @@ export default function StandardCheckoutPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setAmountInRupees(480)}
+                      onClick={() => setAmountInRupees(750)}
                       className="btn btn-secondary btn-sm"
                     >
-                      ₹480 (Standard)
+                      ₹750 (Standard)
                     </button>
                   </div>
                   <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-muted)", marginTop: "0.25rem", display: "block" }}>

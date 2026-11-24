@@ -35,6 +35,7 @@ export const patientFormSchema = z.object({
     .max(50)
     .default("English"),
   isFamilyHeadDiscount: z.boolean().optional().default(false),
+  isFinancialAid: z.boolean().optional().default(false),
 });
 
 export const createBookingHoldSchema = patientFormSchema.extend({

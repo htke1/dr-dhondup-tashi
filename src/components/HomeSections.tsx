@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Image from "next/image";
 import { APP_CONFIG } from "@/lib/config";
 import FamilyHeadIcon from "@/components/FamilyHeadIcon";
@@ -223,12 +223,29 @@ export function HeroSection() {
             </div>
 
             {/* CTAs */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", alignItems: "center" }}>
               <Link href="/book" className="btn btn-primary btn-lg" id="hero-book-btn">
                 Book a Consultation
               </Link>
-              <Link href="#consult-for" className="btn btn-secondary btn-lg">
-                View Clinical Expertise
+              <Link
+                href="/book?subsidy=financial-aid"
+                className="btn btn-secondary btn-lg"
+                id="hero-free-consultation-btn"
+                style={{
+                  borderColor: "var(--color-maroon)",
+                  color: "var(--color-maroon)",
+                  background: "rgba(123, 45, 62, 0.05)",
+                  fontWeight: 600,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                }}
+              >
+                <span aria-hidden="true">🤝</span>
+                <span>Free Consultation (Financially Challenged &amp; Poor)</span>
+              </Link>
+              <Link href="#consult-for" className="btn btn-ghost btn-sm" style={{ color: "var(--color-charcoal-muted)" }}>
+                View Clinical Expertise &rarr;
               </Link>
             </div>
 
@@ -1204,9 +1221,62 @@ export function ConsultationInfoSection() {
           </div>
         </div>
 
-        <div style={{ textAlign: "center", marginTop: "2.5rem" }}>
+        {/* Community Care Initiative */}
+        {APP_CONFIG.financialAidSubsidy.enabled && (
+        <div className="family-initiative-card" style={{ borderColor: "rgba(123, 45, 62, 0.25)", background: "linear-gradient(135deg, #FCF9F5 0%, #F5ECE0 100%)" }}>
+          <div className="family-initiative-header">
+            <div className="family-initiative-title-group">
+              <div className="family-initiative-icon-box" style={{ background: "rgba(123, 45, 62, 0.12)", color: "var(--color-maroon)" }} aria-hidden="true">
+                🤝
+              </div>
+              <h3 className="family-initiative-title">
+                Community Care &amp; Financial Support
+              </h3>
+            </div>
+            <span className="family-initiative-badge" style={{ background: "#D1FAE5", color: "#065F46" }}>
+              100% Free Consultation · ₹0
+            </span>
+          </div>
+
+          <p className="family-initiative-body">
+            Dr. Dhondup Tashi believes that financial limitations should never prevent anyone from getting expert medical care. If you or your family are economically challenged or unable to afford the fee, you are warmly welcome to book a free consultation with zero payment.
+          </p>
+
+          <div className="family-initiative-actions">
+            <Link
+              href="/book?subsidy=financial-aid"
+              className="btn btn-primary btn-sm"
+              style={{ textDecoration: "none" }}
+            >
+              Book Free Consultation (Financial Hardship) &rarr;
+            </Link>
+            <span className="family-initiative-hint">
+              No coupon code required · Immediate confirmed booking
+            </span>
+          </div>
+        </div>
+        )}
+
+        <div style={{ textAlign: "center", marginTop: "2.5rem", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
           <Link href="/book" className="btn btn-primary btn-lg" id="consult-book-btn">
             Book a Consultation &middot; {APP_CONFIG.consultationFeeDisplay}
+          </Link>
+          <Link
+            href="/book?subsidy=financial-aid"
+            className="btn btn-secondary btn-lg"
+            id="consult-free-aid-btn"
+            style={{
+              borderColor: "var(--color-maroon)",
+              color: "var(--color-maroon)",
+              background: "rgba(123, 45, 62, 0.05)",
+              fontWeight: 600,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.45rem",
+            }}
+          >
+            <span aria-hidden="true">🤝</span>
+            <span>Free Consultation (Financially Challenged &amp; Poor)</span>
           </Link>
         </div>
       </div>

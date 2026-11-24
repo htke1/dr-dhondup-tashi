@@ -21,6 +21,7 @@ interface PatientFormData {
   reasonForConsultation: string;
   preferredLanguage: "english" | "tibetan" | "hindi" | "ladakhi" | "lahual_spiti" | "";
   isFamilyHeadDiscount: boolean;
+  isFinancialAid: boolean;
 }
 
 function formatPatientLanguage(lang: string): string {
@@ -70,6 +71,7 @@ export default function BookingPage() {
     reasonForConsultation: "",
     preferredLanguage: "",
     isFamilyHeadDiscount: false,
+    isFinancialAid: false,
   });
 
   useEffect(() => {
@@ -79,7 +81,10 @@ export default function BookingPage() {
       if (urlReason) {
         setPatientData((prev) => ({ ...prev, reasonForConsultation: urlReason }));
       }
-      const subsidyParam = params.get("subsidy") || params.get("initiative");
+      const subsidyParam = params.get("subsidy") || params.get("initiative") || params.get("aid");
+      if (subsidyParam === "financial-aid" || subsidyParam === "poor" || subsidyParam === "free" || subsidyParam === "charity") {
+        setPatientData((prev) => ({ ...prev, isFinancialAid: true }));
+      }
       if (subsidyParam === "father" || subsidyParam === "family-head" || subsidyParam === "true") {
         setPatientData((prev) => ({ ...prev, isFamilyHeadDiscount: true }));
       }
@@ -257,6 +262,9 @@ export default function BookingPage() {
                   setSelectedSlot(null);
                   goToStep(1);
                 }}
+                onUpdatePatient={(key, val) =>
+                  setPatientData((prev) => ({ ...prev, [key]: val }))
+                }
                 onConfirmed={(apt) => {
                   setConfirmedAppointment(apt);
                   goToStep(5);
@@ -991,6 +999,56 @@ function StepPatientDetails({
             </span>
           </div>
 
+          {/* Free Consultation for Financially Challenged / Poor */}
+          <div
+            onClick={() => update("isFinancialAid", !data.isFinancialAid)}
+            className="booking-subsidy-card"
+            style={{
+              background: data.isFinancialAid ? "rgba(16, 185, 129, 0.08)" : "var(--color-cream)",
+              border: `1.5px solid ${data.isFinancialAid ? "#059669" : "var(--color-border-soft)"}`,
+              cursor: "pointer",
+              marginBottom: "1rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
+              <input
+                id="isFinancialAid"
+                type="checkbox"
+                checked={data.isFinancialAid}
+                onChange={(e) => update("isFinancialAid", e.target.checked)}
+                style={{
+                  marginTop: "0.2rem",
+                  accentColor: "#059669",
+                  width: "18px",
+                  height: "18px",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <label
+                  htmlFor="isFinancialAid"
+                  className="booking-subsidy-header"
+                  style={{ cursor: "pointer", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}
+                >
+                  <span className="booking-subsidy-icon-badge" aria-hidden="true" style={{ background: "#D1FAE5", color: "#065F46" }}>
+                    🤝
+                  </span>
+                  <span className="booking-subsidy-title" style={{ color: data.isFinancialAid ? "#065F46" : "var(--color-charcoal)" }}>
+                    Financially Challenged or Low Income?
+                  </span>
+                  <span className="booking-subsidy-badge" style={{ background: "#D1FAE5", color: "#065F46" }}>
+                    100% Free Consultation · ₹0
+                  </span>
+                </label>
+                <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", lineHeight: 1.5, margin: "0.25rem 0 0" }}>
+                  Dr. Dhondup Tashi provides free medical consultation for patients and families facing financial hardship. If you cannot afford the fee, this consultation is provided at ₹0 with no payment required.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Dr. Tashi's Family Head & Father Clinical Subsidy */}
           {APP_CONFIG.familyHeadSubsidy.enabled && (<div
             onClick={() => update("isFamilyHeadDiscount", !data.isFamilyHeadDiscount)}
@@ -1091,12 +1149,14 @@ function StepReview({
   onBack,
   onConfirmed,
   onCancelBooking,
+  onUpdatePatient,
 }: {
   slot: SelectedSlot;
   patient: PatientFormData;
   onBack: () => void;
   onConfirmed: (appointment: any) => void;
   onCancelBooking?: () => void;
+  onUpdatePatient?: (key: keyof PatientFormData, val: any) => void;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1120,45 +1180,12 @@ function StepReview({
   const [remainingSeconds, setRemainingSeconds] = useState(300);
   const [isTimedOut, setIsTimedOut] = useState(false);
 
-  // First Free Consultation Eligibility State
-  const [isFirstFreeEligible, setIsFirstFreeEligible] = useState(false);
+  // Free Consultation / Financial Hardship State
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
 
-  const isEffectiveFree = isFirstFreeEligible || appliedCoupon === "ARVINDREDDYCHARITY";
-
-  useEffect(() => {
-    let isCancelled = false;
-    async function checkEligibility() {
-      try {
-        const res = await fetch("/api/appointments/check-eligibility", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: patient.fullName,
-            phone: patient.mobileNumber,
-            email: patient.emailAddress,
-            isFamilyHeadDiscount: !!patient.isFamilyHeadDiscount,
-          couponCode: appliedCoupon || undefined,
-          }),
-        });
-        const data = await res.json();
-        if (!isCancelled && res.ok && data.isFirstFree) {
-          setIsFirstFreeEligible(true);
-        }
-      } catch (err) {
-        console.warn("Eligibility check client warning:", err);
-      }
-    }
-
-    if (patient.fullName && (patient.mobileNumber || patient.emailAddress)) {
-      checkEligibility();
-    }
-    return () => {
-      isCancelled = true;
-    };
-  }, [patient.fullName, patient.mobileNumber, patient.emailAddress, patient.isFamilyHeadDiscount]);
+  const isEffectiveFree = Boolean(patient.isFinancialAid) || appliedCoupon === "ARVINDREDDYCHARITY";
 
   useEffect(() => {
     if (!upiPaymentData) {
@@ -1307,6 +1334,7 @@ function StepReview({
           appointmentDate: slot.date,
           slotTime: slot.slotId,
           isFamilyHeadDiscount: !!patient.isFamilyHeadDiscount,
+          isFinancialAid: !!patient.isFinancialAid,
           couponCode: activeCoupon,
         }),
       });
@@ -1513,7 +1541,27 @@ function StepReview({
     { label: "Time", value: `${slot.slotLabel} IST` },
     { label: "Duration", value: `${APP_CONFIG.appointmentDurationMinutes} minutes` },
     { label: "Format", value: "Online via Google Meet" },
-    ...(appliedCoupon === "ARVINDREDDYCHARITY"
+    ...(patient.isFinancialAid
+      ? [
+          { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
+          {
+            label: "Community Care (100% Off)",
+            value: (
+              <span style={{ color: "#065F46", fontWeight: 600 }}>
+                -{APP_CONFIG.consultationFeeDisplay} (Waived for Financial Hardship)
+              </span>
+            ),
+          },
+          {
+            label: "Total payable",
+            value: (
+              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#065F46" }}>
+                FREE (₹0)
+              </span>
+            ),
+          },
+        ]
+      : appliedCoupon === "ARVINDREDDYCHARITY"
       ? [
           { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
           {
@@ -1533,26 +1581,6 @@ function StepReview({
             ),
           },
         ]
-      : isFirstFreeEligible
-        ? [
-        { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
-        {
-          label: "Introductory Offer",
-          value: (
-            <span style={{ color: "#065F46", fontWeight: 600 }}>
-              -{APP_CONFIG.consultationFeeDisplay} (1st Consultation Complimentary)
-            </span>
-          ),
-        },
-        {
-          label: "Total payable",
-          value: (
-            <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#065F46" }}>
-              FREE (₹0)
-            </span>
-          ),
-        },
-      ]
       : patient.isFamilyHeadDiscount
         ? [
           { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
@@ -2426,30 +2454,7 @@ function StepReview({
           Please verify all details before confirming your consultation.
         </p>
 
-        {isFirstFreeEligible && (
-          <div
-            style={{
-              background: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
-              border: "1.5px solid #10B981",
-              borderRadius: "var(--radius-md)",
-              padding: "1rem 1.15rem",
-              marginBottom: "1.25rem",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.85rem",
-            }}
-          >
-            <div style={{ fontSize: "1.75rem", lineHeight: 1 }}>🎁</div>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#065F46" }}>
-                1st Consultation is Complimentary (₹0)!
-              </div>
-              <div style={{ fontSize: "0.8125rem", color: "#047857", lineHeight: 1.45, marginTop: "0.15rem" }}>
-                Dr. Dhondup Tashi is pleased to offer your first medical consultation free of charge. No payment or bank transfer required.
-              </div>
-            </div>
-          </div>
-        )}
+        
 
         <dl style={{ display: "flex", flexDirection: "column", gap: "0" }}>
           {reviewRows.map((row, i) => (
@@ -2587,6 +2592,94 @@ function StepReview({
       </div>
 
       
+      {/* Community Care / Financial Hardship Support */}
+      {!patient.isFinancialAid && !appliedCoupon && (
+        <div
+          style={{
+            background: "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)",
+            border: "1.5px solid #86EFAC",
+            borderRadius: "var(--radius-md)",
+            padding: "1rem 1.15rem",
+            marginBottom: "1.25rem",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+          }}
+        >
+          <div style={{ flex: "1 1 240px" }}>
+            <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#166534", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <span>🤝</span>
+              <span>Financially Challenged or Low Income?</span>
+            </div>
+            <div style={{ fontSize: "0.8125rem", color: "#15803D", lineHeight: 1.45, marginTop: "0.2rem" }}>
+              Dr. Dhondup Tashi provides 100% free consultation (₹0) for patients facing financial hardship.
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => {
+              if (onUpdatePatient) {
+                onUpdatePatient("isFinancialAid", true);
+              }
+            }}
+            className="btn btn-sm"
+            style={{
+              background: "#15803D",
+              color: "#FFFFFF",
+              border: "none",
+              fontWeight: 700,
+              padding: "0.5rem 1rem",
+              borderRadius: "var(--radius-md)",
+              cursor: "pointer",
+              boxShadow: "0 2px 6px rgba(21, 128, 61, 0.2)",
+            }}
+          >
+            Apply Free Consultation (₹0)
+          </button>
+        </div>
+      )}
+
+      {patient.isFinancialAid && (
+        <div
+          style={{
+            background: "#ECFDF5",
+            border: "1.5px solid #10B981",
+            borderRadius: "var(--radius-md)",
+            padding: "1rem 1.15rem",
+            marginBottom: "1.25rem",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <span style={{ fontSize: "1.25rem" }}>🤝</span>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#065F46" }}>
+                Free Consultation Active (₹0)
+              </div>
+              <div style={{ fontSize: "0.8125rem", color: "#047857" }}>
+                Waived under Community Care for financial hardship. No payment needed.
+              </div>
+            </div>
+          </div>
+          {onUpdatePatient && (
+            <button
+              type="button"
+              onClick={() => onUpdatePatient("isFinancialAid", false)}
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: "0.75rem", color: "#6B7280" }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Coupon / Promo Code Box */}
       <div
         style={{
@@ -3140,7 +3233,7 @@ function StepConfirmed({
             }}
           >
             {(appointment.consultation_fee === 0 || appointment.isFirstFree)
-              ? "🎁 1st Consultation Complimentary (₹0)"
+              ? "🤝 Free Consultation · Community Care (₹0)"
               : "Payment Verified & Confirmed"}
           </span>
           <h2

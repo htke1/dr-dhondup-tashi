@@ -7,6 +7,7 @@ import { APP_CONFIG } from "@/lib/config";
 import { checkFirstConsultationEligibility } from "@/lib/patient-eligibility";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
+import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,20 +33,22 @@ export async function POST(request: NextRequest) {
       reason,
       language,
       isFamilyHeadDiscount,
+      isFinancialAid,
       appointmentDate,
       slotTime,
       couponCode,
     } = parseResult.data;
 
     const isCouponFree = couponCode?.trim().toUpperCase() === "ARVINDREDDYCHARITY";
+    const isFinancialAidBooking = Boolean(isFinancialAid) || couponCode?.trim().toUpperCase() === "FINANCIAL_AID";
 
-    // 2. Server-side check for First Free Consultation
+    // 2. Server-side check: Only Financial Aid or sponsored charity coupon is free (₹0).
     const eligibility = await checkFirstConsultationEligibility(name, phone, email);
-    const isFirstFree = eligibility.isFirstFree || isCouponFree;
+    const isFirstFree = isFinancialAidBooking || isCouponFree;
 
     const consultationFee = isFirstFree
       ? 0
-      : isFamilyHeadDiscount
+      : isFamilyHeadDiscount && APP_CONFIG.familyHeadSubsidy.enabled
         ? APP_CONFIG.familyHeadSubsidy.fee
         : APP_CONFIG.consultationFee;
 
@@ -223,10 +226,11 @@ export async function POST(request: NextRequest) {
         console.error("Google Calendar creation warning for free consultation:", calErr);
       }
 
+      const financialTag = isFinancialAidBooking ? "[Financially Challenged Care - Free] " : "";
       const couponTag = isCouponFree ? "[Arvind Reddy Charity - 100% Sponsored] " : "";
       const reasonTag = isFamilyHeadDiscount
-        ? `[Family Head / Father Initiative] ${couponTag}${reason || ""}`.trim()
-        : `${couponTag}${isFirstFree && !isCouponFree ? "[1st Free Consultation] " : ""}${reason || ""}`.trim();
+        ? `[Family Head / Father Initiative] ${financialTag}${couponTag}${reason || ""}`.trim()
+        : `${financialTag}${couponTag}${reason || ""}`.trim();
 
       const insertPayload: any = {
         id: appointmentUuid,
@@ -297,6 +301,21 @@ export async function POST(request: NextRequest) {
         isFirstFree: true,
       }).catch((e) => console.error("Doctor notification warning:", e));
 
+      // Non-blocking automated WhatsApp booking confirmation
+      if (phone) {
+        sendWhatsAppBookingConfirmation({
+          patientName: name,
+          patientPhone: phone,
+          appointmentDate,
+          slotTime,
+          googleMeetLink: meetLink,
+          bookingRef,
+          consultationFee: 0,
+          isFirstFree: true,
+          preferredLanguage: language,
+        }).catch((waErr) => console.warn("WhatsApp dispatch warning:", waErr));
+      }
+
       return NextResponse.json(
         {
           isFirstFree: true,
@@ -307,7 +326,7 @@ export async function POST(request: NextRequest) {
             isFirstFree: true,
           },
           bookingRef,
-          message: "Complimentary 1st consultation confirmed successfully!",
+          message: isFinancialAidBooking ? "Free consultation for financially challenged patients confirmed successfully!" : "Free consultation confirmed successfully!",
         },
         { status: 200 }
       );
