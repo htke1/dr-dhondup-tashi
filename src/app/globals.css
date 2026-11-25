@@ -34,7 +34,7 @@
   /* Typography */
   --font-serif:   'Cormorant Garamond', Georgia, serif;
   --font-sans:    'Inter', system-ui, sans-serif;
-  --font-tibetan: 'Noto Sans Tibetan', 'Jomolhari', 'Microsoft Himalaya', system-ui, sans-serif;
+  --font-tibetan: 'Noto Sans Tibetan', 'Kailasa', 'Monlam Uni OuChan2', 'Jomolhari', system-ui, sans-serif;
 
   /* Spacing scale */
   --space-xs:   0.25rem;
@@ -1536,28 +1536,169 @@ p {
 
 
 
-/* Tibetan Language Mode Styling */
+/* =========================================================
+   TIBETAN TYPOGRAPHY SYSTEM
+   Optimized for high clarity, optical sizing, and mobile readability
+   ========================================================= */
 [data-lang="bo"] {
-  font-family: var(--font-tibetan), var(--font-sans);
+  /* Override font stacks so any inline var(--font-serif) or var(--font-sans) evaluates to Tibetan */
+  --font-serif: var(--font-tibetan) !important;
+  --font-sans: var(--font-tibetan) !important;
+
+  font-family: var(--font-tibetan) !important;
+  font-size: 108%; /* Optical size boost so Bod-yig matches Latin visual volume */
+  line-height: 1.72; /* Generous breathing room for stacked vowels & subjoined letters */
+  letter-spacing: 0.02em;
+  font-weight: 500; /* Medium weight ensures dark, crisp strokes that never look faint */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-[data-lang="bo"] h1,
-[data-lang="bo"] h2,
+/* Prevent artificial skew/faux-italics from distorting Sambhota vertical head strokes */
+[data-lang="bo"] * {
+  font-style: normal !important;
+}
+
+[data-lang="bo"] body {
+  font-family: var(--font-tibetan);
+  font-weight: 500;
+  color: var(--color-charcoal);
+  line-height: 1.72;
+}
+
+[data-lang="bo"] h1 {
+  font-family: var(--font-tibetan);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+[data-lang="bo"] h2 {
+  font-family: var(--font-tibetan);
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: 0.01em;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+}
+
 [data-lang="bo"] h3,
 [data-lang="bo"] h4 {
-  font-family: var(--font-tibetan), var(--font-serif);
+  font-family: var(--font-tibetan);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+[data-lang="bo"] p {
+  line-height: 1.75;
+  font-size: 0.98rem;
+  color: var(--color-charcoal-mid);
+}
+
+/* Tibetan buttons & CTAs */
+[data-lang="bo"] .btn,
+[data-lang="bo"] button {
+  font-family: var(--font-tibetan);
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.45;
+  font-size: 1rem;
+}
+
+[data-lang="bo"] .btn-sm {
+  font-size: 0.88rem;
+  padding: 0.45rem 0.95rem;
+}
+
+/* Tibetan Form Controls */
+[data-lang="bo"] .form-label {
+  font-family: var(--font-tibetan);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-charcoal);
+}
+
+[data-lang="bo"] .form-hint {
+  font-family: var(--font-tibetan);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--color-charcoal-soft);
+}
+
+[data-lang="bo"] .form-input {
+  font-family: var(--font-tibetan);
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+[data-lang="bo"] .form-input::placeholder {
+  font-family: var(--font-tibetan);
+  font-size: 0.88rem;
+  color: #78716c;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* Stepper & Badges */
+[data-lang="bo"] .stepper-label {
+  font-family: var(--font-tibetan);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+[data-lang="bo"] .badge,
+[data-lang="bo"] .booking-subsidy-badge,
+[data-lang="bo"] .hero-badge {
+  font-family: var(--font-tibetan);
+  font-weight: 600;
+  line-height: 1.45;
+  font-size: 0.86rem;
+}
+
+[data-lang="bo"] .slot-btn p {
+  line-height: 1.55;
 }
 
 .font-tibetan {
-  font-family: var(--font-tibetan), var(--font-sans);
+  font-family: var(--font-tibetan);
 }
 
 .mobile-lang-switch {
   display: none;
 }
+
+/* Mobile Specific Optimizations */
 @media (max-width: 768px) {
   .mobile-lang-switch {
     display: flex;
+  }
+
+  [data-lang="bo"] {
+    font-size: 110%; /* Extra optical scale on mobile displays to match Latin clarity */
+  }
+
+  [data-lang="bo"] p {
+    font-size: 0.98rem;
+    line-height: 1.78;
+  }
+
+  [data-lang="bo"] .stepper-label {
+    font-size: 0.76rem;
+  }
+
+  [data-lang="bo"] .btn {
+    font-size: 1rem;
+    padding-block: 0.85rem;
+  }
+
+  [data-lang="bo"] .card-padded {
+    padding: 1.35rem 1.1rem;
+  }
+
+  [data-lang="bo"] .booking-subsidy-title {
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 }

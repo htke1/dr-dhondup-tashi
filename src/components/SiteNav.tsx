@@ -149,16 +149,17 @@ export default function SiteNav() {
 }
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const { isTibetan } = useLanguage();
   return (
     <Link
       href={href}
       style={{
-        fontFamily: "var(--font-sans)",
-        fontSize: "0.9rem",
-        fontWeight: 500,
+        fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-sans)",
+        fontSize: isTibetan ? "0.95rem" : "0.9rem",
+        fontWeight: isTibetan ? 600 : 500,
         color: "var(--color-charcoal-soft)",
         textDecoration: "none",
-        letterSpacing: "0.01em",
+        letterSpacing: isTibetan ? "0.02em" : "0.01em",
         transition: "color var(--transition-fast)",
       }}
       onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-maroon)")}
@@ -178,6 +179,7 @@ function MobileNavLink({
   children: React.ReactNode;
   onClick: () => void;
 }) {
+  const { isTibetan } = useLanguage();
   return (
     <Link
       href={href}
@@ -185,9 +187,9 @@ function MobileNavLink({
       style={{
         display: "block",
         padding: "0.75rem 0.5rem",
-        fontFamily: "var(--font-sans)",
-        fontSize: "1rem",
-        fontWeight: 500,
+        fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-sans)",
+        fontSize: isTibetan ? "1.05rem" : "1rem",
+        fontWeight: isTibetan ? 600 : 500,
         color: "var(--color-charcoal)",
         textDecoration: "none",
         borderBottom: "1px solid var(--color-border-soft)",

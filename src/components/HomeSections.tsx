@@ -85,15 +85,15 @@ export function HeroSection() {
                 {/* Name */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{
-                    fontFamily: "var(--font-serif)",
+                    fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)",
                     fontWeight: 700,
-                    fontSize: "1.45rem",
+                    fontSize: isTibetan ? "1.25rem" : "1.45rem",
                     color: "var(--color-maroon)",
-                    lineHeight: 1.2,
+                    lineHeight: isTibetan ? 1.4 : 1.2,
                     margin: 0,
-                    letterSpacing: "-0.01em",
+                    letterSpacing: isTibetan ? "0.01em" : "-0.01em",
                   }}>
-                    Dr. Dhun Tashi
+                    {isTibetan ? t.hero.doctorName : "Dr. Dhun Tashi"}
                   </p>
                 </div>
                 {/* Instagram pill */}
