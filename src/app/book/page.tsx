@@ -25,18 +25,18 @@ interface PatientFormData {
   isFinancialAid: boolean;
 }
 
-function formatPatientLanguage(lang: string): string {
+function formatPatientLanguage(lang: string, isTibetan?: boolean): string {
   switch (lang) {
     case "tibetan":
-      return "Tibetan";
+      return isTibetan ? "བོད་ཡིག (Tibetan)" : "Tibetan";
     case "english":
-      return "English";
+      return isTibetan ? "དབྱིན་ཇི། (English)" : "English";
     case "hindi":
-      return "Hindi";
+      return isTibetan ? "ཧིན་དི། (Hindi)" : "Hindi";
     case "ladakhi":
-      return "Ladakhi";
+      return isTibetan ? "ལ་དྭགས་སྐད། (Ladakhi)" : "Ladakhi";
     case "lahual_spiti":
-      return "Lahaul-Spiti";
+      return isTibetan ? "ལ་ཧུལ་སྤི་ཏིའི་སྐད། (Lahaul-Spiti)" : "Lahaul-Spiti";
     default:
       return lang || "English";
   }
@@ -654,8 +654,8 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
         {isTibetan ? "ཕྱིར་ལོག" : "Back"}
       </button>
 
-      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
-        Your details
+      <h2 style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
+        {isTibetan ? "ནད་པའི་གནས་ཚུལ།" : "Your details"}
       </h2>
       <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1.75rem" }}>
         {isTibetan ? "* རྟགས་ཅན་རྣམས་ངེས་པར་དུ་སྐོང་དགོས།" : <>Fields marked <span style={{ color: "var(--color-maroon)" }}>*</span> are required.</>}
@@ -666,7 +666,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
           {/* Full name */}
           <div className="form-group">
             <label htmlFor="fullName" className="form-label form-label-required">
-              Full name
+              {isTibetan ? "ནད་པའི་རུས་མིང་ཆ་ཚང་།" : "Full name"}
             </label>
             <input
               id="fullName"
@@ -691,7 +691,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
           {/* Mobile number */}
           <div className="form-group">
             <label htmlFor="mobileNumber" className="form-label">
-              Mobile number <span style={{ fontSize: "0.8rem", color: "var(--color-charcoal-muted)", fontWeight: "normal" }}>(Optional)</span>
+              {isTibetan ? "ཁ་པར་ཨང་གྲངས། (WhatsApp)" : "Mobile number"} <span style={{ fontSize: "0.8rem", color: "var(--color-charcoal-muted)", fontWeight: "normal" }}>({isTibetan ? "འདེམས་ཁ" : "Optional"})</span>
             </label>
             <input
               id="mobileNumber"
@@ -699,7 +699,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
               autoComplete="tel"
               inputMode="tel"
               className={cn("form-input", errors.mobileNumber && "form-input-error")}
-              placeholder="+91 98765 43210 (Optional)"
+              placeholder={isTibetan ? "+91 98765 43210 (འདེམས་ཁ)" : "+91 98765 43210 (Optional)"}
               value={data.mobileNumber}
               onChange={(e) => update("mobileNumber", e.target.value)}
               maxLength={20}
@@ -717,7 +717,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
           {/* Email */}
           <div className="form-group">
             <label htmlFor="emailAddress" className="form-label form-label-required">
-              Email address
+              {isTibetan ? "གློག་འཕྲིན་ཁ་བྱང་། (Email)" : "Email address"}
             </label>
             <input
               id="emailAddress"
@@ -746,14 +746,14 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
           {/* Age */}
           <div className="form-group">
             <label htmlFor="age" className="form-label form-label-required">
-              Age
+              {isTibetan ? "ལོ། (Age)" : "Age"}
             </label>
             <input
               id="age"
               type="number"
               inputMode="numeric"
               className={cn("form-input", errors.age && "form-input-error")}
-              placeholder="e.g. 34"
+              placeholder={isTibetan ? "དཔེར་ན། ༣༤" : "e.g. 34"}
               value={data.age}
               onChange={(e) => update("age", e.target.value)}
               min={1}
@@ -777,17 +777,29 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
 
             {/* Quick Topic Chips from Clinical Expertise */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem", marginBottom: "0.625rem" }}>
-              {[
-                "Full Body Check-up",
-                "Liver / Hepatitis B",
-                "Diabetes & BP",
-                "Gastrointestinal / Digestion",
-                "Kidney Health",
-                "Minor Surgical Opinion",
-                "General Medical Care",
-                "USG Report Review",
-                "ECHO Report Review",
-              ].map((topic) => {
+              {(isTibetan ? [
+                { label: "ལུས་ཡོངས་བརྟག་དཔྱད།", value: "Full Body Check-up" },
+                { label: "མཆིན་ཚད་ / Hepatitis B", value: "Liver / Hepatitis B" },
+                { label: "གཅིན་སྙི་དང་ཁྲག་ཤེད།", value: "Diabetes & BP" },
+                { label: "ཕོ་བ་དང་རྒྱུ་མའི་ནད།", value: "Gastrointestinal / Digestion" },
+                { label: "མཁལ་མའི་བདེ་ཐང་།", value: "Kidney Health" },
+                { label: "གཤག་བཅོས་ལམ་སྟོན།", value: "Minor Surgical Opinion" },
+                { label: "སྤྱིར་བཏང་སྨན་བཅོས།", value: "General Medical Care" },
+                { label: "སྒྲ་རླབས་བརྟག་དཔྱད་ (USG)", value: "USG Report Review" },
+                { label: "སྙིང་གི་བརྟག་དཔྱད་ (ECHO)", value: "ECHO Report Review" },
+              ] : [
+                { label: "Full Body Check-up", value: "Full Body Check-up" },
+                { label: "Liver / Hepatitis B", value: "Liver / Hepatitis B" },
+                { label: "Diabetes & BP", value: "Diabetes & BP" },
+                { label: "Gastrointestinal / Digestion", value: "Gastrointestinal / Digestion" },
+                { label: "Kidney Health", value: "Kidney Health" },
+                { label: "Minor Surgical Opinion", value: "Minor Surgical Opinion" },
+                { label: "General Medical Care", value: "General Medical Care" },
+                { label: "USG Report Review", value: "USG Report Review" },
+                { label: "ECHO Report Review", value: "ECHO Report Review" },
+              ]).map((tItem) => {
+                const topic = tItem.value;
+                const chipLabel = tItem.label;
                 const isSelected = data.reasonForConsultation.includes(topic);
                 return (
                   <button
@@ -821,7 +833,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                     }}
                   >
                     {isSelected ? "✓ " : "+ "}
-                    {topic}
+                    {chipLabel}
                   </button>
                 );
               })}
@@ -839,7 +851,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
               aria-describedby="reason-hint"
             />
             <span id="reason-hint" className="form-hint" style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Helps the doctor prepare for your session.</span>
+              <span>{isTibetan ? "སྨན་པས་སྔོན་ཚུད་ནས་གྲ་སྒྲིག་གནང་རྒྱུར་ཕན་ཐོགས་ཡོད།" : "Helps the doctor prepare for your session."}</span>
               <span aria-live="polite">{data.reasonForConsultation.length}/500</span>
             </span>
             {errors.reasonForConsultation && (
@@ -890,7 +902,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.25rem" }}>
                 <strong style={{ color: "var(--color-charcoal)", fontSize: "0.9125rem", fontWeight: 700 }}>
-                  Reminder: Keep Medical Reports & Documents Ready
+                  {isTibetan ? "དྲན་སྐུལ།: སྨན་བཅོས་བརྟག་དཔྱད་ཡིག་ཆ་རྣམས་ཉར་ཚགས་གནང་རོགས།" : "Reminder: Keep Medical Reports & Documents Ready"}
                 </strong>
                 <span
                   style={{
@@ -907,7 +919,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                 </span>
               </div>
               <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", lineHeight: 1.55, margin: 0 }}>
-                Please keep any previous lab reports, ultrasound / scan results, discharge summaries, or prescriptions ready on your phone or computer as a <strong>clear picture (photo) or PDF file</strong>. You can refer to or share them directly with Dr. Dhondup Tashi during your consultation.
+                {isTibetan ? "སྔོན་མའི་ཁྲག་བརྟག་དང་། སྒྲ་རླབས་ (Ultrasound) སྨན་ཐོ་སོགས་ཁ་པར་རམ་གློག་ཀླད་ནང་པར་གསལ་པོའམ་ PDF ཐོག་གྲ་སྒྲིག་གནང་རོགས། སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས་མཆོག་ལ་བསྟེན་གཏུག་སྐབས་ཐད་ཀར་སྟོན་ཆོག" : <>Please keep any previous lab reports, ultrasound / scan results, discharge summaries, or prescriptions ready on your phone or computer as a <strong>clear picture (photo) or PDF file</strong>. You can refer to or share them directly with Dr. Dhondup Tashi during your consultation.</>}
               </p>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
                 <span
@@ -929,7 +941,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                     <circle cx="8.5" cy="8.5" r="1.5" />
                     <polyline points="21 15 16 10 5 21" />
                   </svg>
-                  Picture / Photo (JPG, PNG)
+                  {isTibetan ? "པར། (JPG, PNG)" : "Picture / Photo (JPG, PNG)"}
                 </span>
                 <span
                   style={{
@@ -949,7 +961,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                   </svg>
-                  PDF Document
+                  {isTibetan ? "PDF ཡིག་ཆ།" : "PDF Document"}
                 </span>
               </div>
             </div>
@@ -967,15 +979,15 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
               onChange={(e) => update("preferredLanguage", e.target.value as PatientFormData["preferredLanguage"])}
               aria-describedby="language-hint"
             >
-              <option value="">No preference</option>
-              <option value="tibetan">Tibetan</option>
-              <option value="english">English</option>
-              <option value="hindi">Hindi</option>
-              <option value="ladakhi">Ladakhi</option>
-              <option value="lahual_spiti">Lahaul-Spiti</option>
+              <option value="">{isTibetan ? "དམིགས་བསལ་མེད།" : "No preference"}</option>
+              <option value="tibetan">{isTibetan ? "བོད་ཡིག (Tibetan)" : "Tibetan"}</option>
+              <option value="english">{isTibetan ? "དབྱིན་ཇི། (English)" : "English"}</option>
+              <option value="hindi">{isTibetan ? "ཧིན་དི། (Hindi)" : "Hindi"}</option>
+              <option value="ladakhi">{isTibetan ? "ལ་དྭགས་སྐད། (Ladakhi)" : "Ladakhi"}</option>
+              <option value="lahual_spiti">{isTibetan ? "ལ་ཧུལ་སྤི་ཏིའི་སྐད། (Lahaul-Spiti)" : "Lahaul-Spiti"}</option>
             </select>
             <span id="language-hint" className="form-hint">
-              Choose your preferred language (Tibetan, English, Hindi, Ladakhi, or Lahaul-Spiti) for the doctor.
+              {isTibetan ? "སྨན་པར་བསྟེན་གཏུག་སྐབས་ཀྱི་སྐད་ཡིག་ (བོད་ཡིག དབྱིན་ཇི། ཧིན་དི། ལ་དྭགས་སྐད། ལ་ཧུལ་སྤི་ཏི) འདེམས་རོགས།" : "Choose your preferred language (Tibetan, English, Hindi, Ladakhi, or Lahaul-Spiti) for the doctor."}
             </span>
           </div>
 
@@ -1064,14 +1076,14 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                     <FamilyHeadIcon size={15} />
                   </span>
                   <span className="booking-subsidy-title">
-                    Booking for a Father or Head of the Family?
+                    {isTibetan ? "ཕའམ་ཁྱིམ་ཚང་གི་གཙོ་འཛིན་ལ་དུས་ཚོད་མངགས་ཉོ་གནང་གི་ཡོད་དམ།" : "Booking for a Father or Head of the Family?"}
                   </span>
                   <span className="booking-subsidy-badge">
-                    Clinical Subsidy · {APP_CONFIG.familyHeadSubsidy.feeDisplay}
+                    {isTibetan ? "སྨན་པའི་རོགས་སྐྱོབ། · ₹༣༧༥" : `Clinical Subsidy · ${APP_CONFIG.familyHeadSubsidy.feeDisplay}`}
                   </span>
                 </label>
                 <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", lineHeight: 1.5, margin: 0 }}>
-                  In Dr. Dhondup Tashi’s years of practice, fathers and family heads frequently delay medical attention until symptoms become severe. To encourage early evaluation, this consultation is subsidized ({APP_CONFIG.familyHeadSubsidy.feeDisplay} instead of {APP_CONFIG.consultationFeeDisplay}).
+                  {isTibetan ? "སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས་མཆོག་གི་ལོ་མང་ཉམས་མྱོང་ནང་ཕ་དང་ཁྱིམ་ཚང་གི་གཙོ་འཛིན་རྣམས་ཀྱིས་ནད་རྟགས་ཚབས་ཆེན་མ་ཆགས་བར་དུ་སྨན་པར་བསྟེན་གཏུག་ཕྱིར་འགྱངས་བྱེད་ཀྱི་ཡོད་པས། སྔོན་ཚུད་ནས་སྨན་བཅོས་བསྟེན་གཏུག་ཐུབ་ཆེད་རིན་གོང་གཅོག་འཕྲི་གནང་ཡོད།" : `In Dr. Dhondup Tashi’s years of practice, fathers and family heads frequently delay medical attention until symptoms become severe. To encourage early evaluation, this consultation is subsidized (${APP_CONFIG.familyHeadSubsidy.feeDisplay} instead of ${APP_CONFIG.consultationFeeDisplay}).`}
                 </p>
               </div>
             </div>
@@ -1093,13 +1105,11 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
           role="note"
         >
           <strong style={{ color: "var(--color-charcoal)", display: "block", marginBottom: "0.375rem" }}>
-            Privacy notice
+            {isTibetan ? "གསང་རྒྱའི་གསལ་བཤད།" : "Privacy notice"}
           </strong>
-          Your personal details are used only to process your appointment and deliver your consultation.
-          We do not share your information with third parties except as required to operate this service.
-          By proceeding, you consent to your details being used for this purpose.{" "}
+          {isTibetan ? "ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་རྣམས་སྨན་བཅོས་བསྟེན་གཏུག་གི་ཞབས་ཞུ་སྒྲུབ་ཆེད་ཁོ་ནར་བཀོལ་རྒྱུ་ལས་གཞན་ལ་གཏན་ནས་མི་སྤྲོད། མུ་མཐུད་གནང་བ་དེས་ཆ་རྐྱེན་འདིར་མོས་མཐུན་ཡོད་པར་ངོས་འཛིན་བྱེད། " : "Your personal details are used only to process your appointment and deliver your consultation. We do not share your information with third parties except as required to operate this service. By proceeding, you consent to your details being used for this purpose. "}
           <Link href="/privacy" style={{ color: "var(--color-maroon)" }}>
-            Read our Privacy Policy
+            {isTibetan ? "གསང་རྒྱའི་སྲིད་བྱུས་ཀློག" : "Read our Privacy Policy"}
           </Link>
           .
         </div>
@@ -1297,7 +1307,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           phone: patient.mobileNumber,
           age: parseInt(patient.age, 10),
           reason: patient.reasonForConsultation || "",
-          language: formatPatientLanguage(patient.preferredLanguage),
+          language: formatPatientLanguage(patient.preferredLanguage, isTibetan),
           appointmentDate: slot.date,
           slotTime: slot.slotId,
           isFamilyHeadDiscount: !!patient.isFamilyHeadDiscount,
@@ -1629,7 +1639,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          Back to Details
+          {isTibetan ? "ཕྱིར་ལོག" : "Back to Details"}
         </button>
 
         <div style={{ textAlign: "center", marginBottom: "1.25rem" }}>
@@ -1647,13 +1657,13 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               marginBottom: "0.5rem",
             }}
           >
-            <span>Payment Method: Official UPI QR</span>
+            <span>{isTibetan ? "དངུལ་སྤྲོད་ཐབས་ལམ།: གཞུང་འབྲེལ་ UPI QR" : "Payment Method: Official UPI QR"}</span>
           </div>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", color: "var(--color-charcoal)", margin: "0 0 0.35rem" }}>
-            Scan QR to Authorize Payment
+            {isTibetan ? "QR བཤེར་འབེབས་ཀྱིས་དངུལ་སྤྲོད་གནང་རོགས།" : "Scan QR to Authorize Payment"}
           </h2>
           <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", maxWidth: "520px", margin: "0 auto 1rem" }}>
-            Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM, or Mobile Banking) to complete your consultation fee.
+            {isTibetan ? "Google Pay, PhonePe, Paytm, BHIM སོགས་ UPI མཉེན་ཆས་གང་རུང་བརྒྱུད་ QR བཤེར་འབེབས་ཀྱིས་སྨན་བཅོས་རིན་དངུལ་སྤྲོད་གནང་རོགས།" : "Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM, or Mobile Banking) to complete your consultation fee."}
           </p>
 
           {/* 5-Minute Live Countdown Timer */}
@@ -1677,7 +1687,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           >
             <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
               <span>⏱️</span>
-              <span>{remainingSeconds < 60 ? "Expiring soon: Complete in" : "Time remaining to complete:"}</span>
+              <span>{isTibetan ? (remainingSeconds < 60 ? "དུས་ཚོད་རྫོགས་ལ་ཉེ།:" : "དངུལ་སྤྲོད་བྱེད་ཡུན།:") : (remainingSeconds < 60 ? "Expiring soon: Complete in" : "Time remaining to complete:")}</span>
             </span>
             <strong style={{ fontFamily: "monospace", fontSize: "1.05rem", color: remainingSeconds < 60 ? "#C62828" : "var(--color-maroon)" }}>
               {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, "0")}
@@ -1812,11 +1822,11 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               style={{ display: "block", maxWidth: "100%", height: "auto" }}
             />
             <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-muted)", marginTop: "0.5rem" }}>
-              Scan with any UPI App
+              {isTibetan ? "UPI མཉེན་ཆས་གང་རུང་བརྒྱུད་བཤེར་འབེབས་གནང་རོགས" : "Scan with any UPI App"}
             </span>
           </div>
 
-          {/* Verified Recipient Box */}
+          {/* {isTibetan ? "ངེས་གཏན་ཡོད་པའི་རྩིས་ཐེམ།" : "Verified Recipient"} Box */}
           <div
             style={{
               width: "100%",
@@ -1869,7 +1879,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", paddingTop: "0.4rem", borderTop: "1px dashed var(--color-border-soft)" }}>
               <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0, minWidth: "115px" }}>
-                Booking Reference
+                {isTibetan ? "མངགས་ཉོའི་ཨང་གྲངས།" : "Booking Reference"}
               </span>
               <span style={{ fontFamily: "monospace", fontWeight: 600, color: "var(--color-charcoal)", fontSize: "0.8125rem", textAlign: "right" }}>
                 {upiPaymentData.bookingRef || upiPaymentData.appointmentId?.slice(0, 8).toUpperCase()}
@@ -2059,7 +2069,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           </div>
         </div>
 
-        {/* Patient Action: "I've completed the payment" and "Exit or Cancel" */}
+        {/* Patient Action: "{isTibetan ? "ངས་དངུལ་སྤྲད་ཟིན།" : "I've completed the payment"}" and "Exit or Cancel" */}
         <div
           style={{
             background: "#FFFFFF",
@@ -2087,11 +2097,11 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               2
             </span>
             <h3 style={{ fontSize: "0.95rem", fontWeight: 700, margin: 0, color: "var(--color-charcoal)" }}>
-              Step 2: Confirm Payment & Complete Booking
+              {isTibetan ? "གོ་རིམ་ ༢: དངུལ་སྤྲོད་གཏན་འཁེལ་གྱིས་དུས་ཚོད་མཇུག་སྒྲིལ་བ།" : "Step 2: Confirm Payment & Complete Booking"}
             </h3>
           </div>
           <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", margin: "0 0 1rem" }}>
-            Once you have authorized the consultation fee in your UPI app, tap below to immediately confirm your appointment and receive your Google Meet consultation room link.
+            {isTibetan ? "ཁྱེད་ཀྱི་ UPI མཉེན་ཆས་ནང་དངུལ་སྤྲོད་གྲུབ་རྗེས་གཤམ་གྱི་མཐེབ་ཐོག་མནན་ནས་དུས་ཚོད་ངེས་གཏན་དང་ Google Meet ཐད་སྦྲེལ་ལམ་སེང་ལེན་རོགས།" : "Once you have authorized the consultation fee in your UPI app, tap below to immediately confirm your appointment and receive your Google Meet consultation room link."}
           </p>
 
           <button
@@ -2109,13 +2119,13 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
             }}
           >
             {submittingPaymentCheck ? (
-              "Confirming consultation..."
+              isTibetan ? "དུས་ཚོད་ངེས་གཏན་བྱེད་བཞིན་པ..." : "Confirming consultation..."
             ) : (
-              "I've completed the payment"
+              isTibetan ? "ངས་དངུལ་སྤྲད་ཟིན།" : "I've completed the payment"
             )}
           </button>
 
-          {/* Secondary Action: Exit or Cancel Reservation */}
+          {/* Secondary Action: {isTibetan ? "ཕྱིར་འཐེན་ནམ་དུས་ཚོད་མེད་པར་བཟོ་བ།" : "Exit or Cancel Reservation"} */}
           <div style={{ marginTop: "1rem", textAlign: "center", borderTop: "1px dashed var(--color-border-soft)", paddingTop: "0.85rem" }}>
             <button
               type="button"
@@ -2895,7 +2905,7 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
                 color: "#E65100",
               }}
             >
-              Manual Verification Pending
+              {isTibetan ? "དངུལ་སྤྲོད་ཞིབ་བཤེར་བྱེད་བཞིན་པ།" : "Manual Verification Pending"}
             </span>
             <h2
               style={{
@@ -2905,7 +2915,7 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
                 margin: 0,
               }}
             >
-              Consultation Request Received
+              {isTibetan ? "སྨན་བཅོས་བསྟེན་གཏུག་རེ་འདུན་འབྱོར་སོང་།" : "Consultation Request Received"}
             </h2>
           </div>
         </div>
@@ -2934,16 +2944,16 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
 
           <div>
             <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-muted)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block" }}>
-              Payment Status
+              {isTibetan ? "དངུལ་སྤྲོད་གནས་སྟངས།" : "Payment Status"}
             </span>
             <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "#E65100" }}>
-              Awaiting Manual Verification
+              {isTibetan ? "ཞིབ་བཤེར་སྒུག་བཞིན་པ།" : "Awaiting Manual Verification"}
             </span>
           </div>
 
           <div>
             <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-muted)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block" }}>
-              Amount Submitted
+              {isTibetan ? "སྤྲད་པའི་རིན་དངུལ།" : "Amount Submitted"}
             </span>
             <span
               style={{
@@ -3282,10 +3292,10 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
           </div>
           <div>
             <h3 style={{ fontSize: "1.05rem", margin: 0, color: "var(--color-charcoal)", fontFamily: "var(--font-sans)", fontWeight: 600 }}>
-              Google Meet Video Room
+              {isTibetan ? "Google Meet དྲ་ཐོག་བརྙན་ལམ་ཁང་མིག" : "Google Meet Video Room"}
             </h3>
             <p style={{ margin: 0, fontSize: "0.8125rem", color: "var(--color-charcoal-soft)" }}>
-              Your private teleconsultation room with {APP_CONFIG.doctor.name}
+              {isTibetan ? "སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས་མཆོག་དང་མཉམ་དུ་གསང་རྒྱ་ལྡན་པའི་དྲ་ཐོག་བརྙན་ལམ་ཁང་མིག" : `Your private teleconsultation room with ${APP_CONFIG.doctor.name}`}
             </p>
           </div>
         </div>
@@ -3346,7 +3356,7 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
               <line x1="8" y1="2" x2="8" y2="6" />
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-            Add to Google Calendar
+            {isTibetan ? "Google ཟླ་ཐོར་འཇུག་པ།" : "Add to Google Calendar"}
           </a>
         </div>
       </div>
