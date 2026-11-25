@@ -295,7 +295,7 @@ app.post("/send-test", requireApiKey, async (req: Request, res: Response) => {
 });
 
 // Start Express server & initialize Baileys
-app.listen(PORT, () => {
+app.listen(Number(PORT), "0.0.0.0", () => {
   console.log(`\n======================================================`);
   console.log(`🚀 WhatsApp Notification Service running on port ${PORT}`);
   console.log(`🔒 Authentication: Protected with 'x-api-key' header`);
