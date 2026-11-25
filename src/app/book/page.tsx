@@ -56,6 +56,22 @@ const STEPS = [
   { label: "Confirmed", step: 5 as Step },
 ];
 
+
+function formatDisplayDate(dateStr: string, isTibetan: boolean): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr + "T12:00:00+05:30");
+  if (isTibetan) {
+    const dayName = ["གཟའ་ཉི་མ།", "གཟའ་ཟླ་བ།", "གཟའ་མིག་དམར།", "གཟའ་ལྷག་པ།", "གཟའ་ཕུར་བུ།", "གཟའ་པ་སངས།", "གཟའ་སྤེན་པ།"][d.getDay()];
+    return `${dayName} ཕྱི་ལོ་ ${d.getFullYear()} ཟླ་ ${d.getMonth() + 1} ཚེས་ ${d.getDate()}`;
+  }
+  return d.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 /* =========================================================
    BOOKING PAGE
    ========================================================= */
@@ -288,7 +304,7 @@ export default function BookingPage() {
    ========================================================= */
 function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: string; onDateSelect: (d: string) => void; onNext: () => void; }) {
   const { t, isTibetan } = useLanguage();
-  const [days, setDays] = useState<{ dateStr: string; label: string; subLabel: string; disabled: boolean; isOffDay?: boolean }[]>([]);
+  const [days, setDays] = useState<{ dateStr: string; label: string; subLabel: string; tibetanLabel: string; tibetanSubLabel: string; disabled: boolean; isOffDay?: boolean }[]>([]);
 
   useEffect(() => {
     // Generate next 14 days (excluding today if past 6 PM IST)
@@ -299,7 +315,8 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
     const istHour = istNow.getHours();
     const istMinute = istNow.getMinutes();
 
-    const generatedDays: { dateStr: string; label: string; subLabel: string; disabled: boolean; isOffDay?: boolean }[] = [];
+    const TIBETAN_DAYS = ["གཟའ་ཉི་མ", "གཟའ་ཟླ་བ", "གཟའ་མིག་དམར", "གཟའ་ལྷག་པ", "གཟའ་ཕུར་བུ", "གཟའ་པ་སངས", "གཟའ་སྤེན་པ"];
+    const generatedDays: { dateStr: string; label: string; subLabel: string; tibetanLabel: string; tibetanSubLabel: string; disabled: boolean; isOffDay?: boolean }[] = [];
 
     for (let i = 0; i < 14; i++) {
       const d = new Date(today);
@@ -313,21 +330,17 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
       const disabled = (isToday && allSlotsPassedToday) || isMonday;
       const label = isToday ? "Today" : d.toLocaleDateString("en-IN", { weekday: "short" });
       const subLabel = d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-      generatedDays.push({ dateStr, label, subLabel, disabled, isOffDay: isMonday });
+      const tibetanLabel = isToday ? "དེ་རིང་" : TIBETAN_DAYS[dayContext.getDay()];
+      const tibetanSubLabel = `ཚེས་ ${d.getDate()}`;
+      generatedDays.push({ dateStr, label, subLabel, tibetanLabel, tibetanSubLabel, disabled, isOffDay: isMonday });
     }
     setDays(generatedDays);
   }, []);
 
   return (
     <div className="card card-padded">
-      <h2
-        style={{
-          fontFamily: "var(--font-serif)",
-          fontSize: "1.4rem",
-          marginBottom: "0.375rem",
-        }}
-      >
-        Select a date
+      <h2 style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
+        {isTibetan ? "ཚེས་གྲངས་འདེམས་པ།" : "Select a date"}
       </h2>
       <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1.5rem" }}>
         {isTibetan ? "རྒྱ་གར་དུས་ཚོད་ (IST) གཞིར་བཟུང་སྨན་བཅོས་བསྟེན་གཏུག་ཚེས་གྲངས་འདེམས་རོགས། གཟའ་ཟླ་བ་སྨན་ཁང་ངལ་གསོ་ཡིན།" : "Select a date to view available time slots in Indian Standard Time (IST). Mondays are clinic weekly off."}
@@ -343,7 +356,7 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
           marginBottom: "1.75rem",
         }}
       >
-        {days.map(({ dateStr, label, subLabel, disabled, isOffDay }) => (
+        {days.map(({ dateStr, label, subLabel, tibetanLabel, tibetanSubLabel, disabled, isOffDay }) => (
           <button
             key={dateStr}
             onClick={() => !disabled && onDateSelect(dateStr)}
@@ -376,9 +389,10 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
           >
             <span
               style={{
-                fontSize: "0.6875rem",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : undefined,
+                fontSize: isTibetan ? "0.75rem" : "0.6875rem",
                 fontWeight: 600,
-                letterSpacing: "0.05em",
+                letterSpacing: isTibetan ? "0.02em" : "0.05em",
                 textTransform: "uppercase",
                 color:
                   selectedDate === dateStr
@@ -386,11 +400,12 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
                     : "var(--color-charcoal-soft)",
               }}
             >
-              {label}
+              {isTibetan ? tibetanLabel : label}
             </span>
             <span
               style={{
-                fontSize: "0.875rem",
+                fontFamily: isTibetan ? "var(--font-tibetan)" : undefined,
+                fontSize: isTibetan ? "0.8125rem" : "0.875rem",
                 fontWeight: 500,
                 color:
                   selectedDate === dateStr
@@ -398,7 +413,7 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
                     : "var(--color-charcoal)",
               }}
             >
-              {subLabel}
+              {isTibetan ? tibetanSubLabel : subLabel}
             </span>
           </button>
         ))}
@@ -411,7 +426,7 @@ function StepDateSelect({ selectedDate, onDateSelect, onNext }: { selectedDate: 
           disabled={!selectedDate}
           id="step1-next"
         >
-          Continue to time selection
+          {isTibetan ? "དུས་ཚོད་འདེམས་པར་མུ་མཐུད།" : "Continue to time selection"}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6" />
           </svg>
@@ -463,12 +478,7 @@ function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNe
     };
   }, [selectedDate]);
 
-  const displayDate = new Date(selectedDate + "T00:00:00").toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const displayDate = formatDisplayDate(selectedDate, isTibetan);
 
   const slots = APP_CONFIG.slots;
 
@@ -483,14 +493,14 @@ function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNe
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6" />
         </svg>
-        Back
+        {isTibetan ? "ཕྱིར་ལོག" : "Back"}
       </button>
 
-      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
-        Select a time
+      <h2 style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
+        {isTibetan ? "དུས་ཚོད་འདེམས་པ།" : "Select a time"}
       </h2>
       <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1.5rem" }}>
-        {displayDate} · All times in IST (Asia/Kolkata)
+        {displayDate} · {isTibetan ? "རྒྱ་གར་དུས་ཚོད་ (IST)" : "All times in IST (Asia/Kolkata)"}
       </p>
 
       {dayNotice && (
@@ -512,7 +522,7 @@ function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNe
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "2rem 0", color: "var(--color-charcoal-soft)", fontSize: "0.875rem" }}>
-          Checking live slot availability...
+          {isTibetan ? "དུས་ཚོད་སྟོང་པ་ཡོད་མེད་ལྟ་བཞིན་པ..." : "Checking live slot availability..."}
         </div>
       ) : (
         <div role="group" aria-label="Available time slots" style={{ display: "flex", flexDirection: "column", gap: "0.625rem", marginBottom: "1.75rem" }}>
@@ -561,7 +571,7 @@ function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNe
                     {slot.label} {!isAvailable && `(${unavailableReason})`}
                   </p>
                   <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-muted)" }}>
-                    {APP_CONFIG.appointmentDurationMinutes}-minute consultation · IST
+                    {isTibetan ? "སྐར་མ་ ༢༠ རིང་གི་སྨན་བཅོས་བསྟེན་གཏུག · IST" : `${APP_CONFIG.appointmentDurationMinutes}-minute consultation · IST`}
                   </p>
                 </div>
                 {isSelected && (
@@ -587,7 +597,7 @@ function StepSlotSelect({ selectedDate, selectedSlot, onSlotSelect, onBack, onNe
           disabled={!selectedSlot}
           id="step2-next"
         >
-          Continue to your details
+          {isTibetan ? "ནད་པའི་གནས་ཚུལ་སྐོང་བར་མུ་མཐུད།" : "Continue to your details"}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6" />
           </svg>
@@ -641,7 +651,7 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6" />
         </svg>
-        Back
+        {isTibetan ? "ཕྱིར་ལོག" : "Back"}
       </button>
 
       <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.375rem" }}>
@@ -1095,8 +1105,8 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1.5rem" }}>
-          <button type="submit" className="btn btn-primary" id="step3-next">
-            Review appointment
+          <button type="submit" className="btn btn-primary" id="step3-next" style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : undefined }}>
+            {isTibetan ? "བསྐྱར་ཞིབ་གནང་རྒྱུར་མུ་མཐུད།" : "Review appointment"}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6" />
             </svg>
@@ -1486,7 +1496,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
     }
   };
 
-  const displayDate = new Date(slot.date + "T00:00:00").toLocaleDateString("en-IN", {
+  const displayDate = formatDisplayDate(slot.date, isTibetan);
+  const displayDateLegacy = new Date(slot.date + "T00:00:00").toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
     month: "long",

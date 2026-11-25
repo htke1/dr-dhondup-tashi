@@ -133,12 +133,12 @@ export const APP_CONFIG = {
 
   /** Daily appointment slots (times in HH:mm, 24-hour, Asia/Kolkata) - 6 slots from 6:30 PM to 8:30 PM */
   slots: [
-    { id: "18:30", startHHmm: "18:30", endHHmm: "18:50", label: "6:30 PM â€“ 6:50 PM" },
-    { id: "18:50", startHHmm: "18:50", endHHmm: "19:10", label: "6:50 PM â€“ 7:10 PM" },
-    { id: "19:10", startHHmm: "19:10", endHHmm: "19:30", label: "7:10 PM â€“ 7:30 PM" },
-    { id: "19:30", startHHmm: "19:30", endHHmm: "19:50", label: "7:30 PM â€“ 7:50 PM" },
-    { id: "19:50", startHHmm: "19:50", endHHmm: "20:10", label: "7:50 PM â€“ 8:10 PM" },
-    { id: "20:10", startHHmm: "20:10", endHHmm: "20:30", label: "8:10 PM â€“ 8:30 PM" },
+    { id: "18:30", startHHmm: "18:30", endHHmm: "18:50", label: "6:30 PM – 6:50 PM" },
+    { id: "18:50", startHHmm: "18:50", endHHmm: "19:10", label: "6:50 PM – 7:10 PM" },
+    { id: "19:10", startHHmm: "19:10", endHHmm: "19:30", label: "7:10 PM – 7:30 PM" },
+    { id: "19:30", startHHmm: "19:30", endHHmm: "19:50", label: "7:30 PM – 7:50 PM" },
+    { id: "19:50", startHHmm: "19:50", endHHmm: "20:10", label: "7:50 PM – 8:10 PM" },
+    { id: "20:10", startHHmm: "20:10", endHHmm: "20:30", label: "8:10 PM – 8:30 PM" },
   ],
 
   /** Same-day booking cutoff (HH:mm, 24-hour, Asia/Kolkata) */
