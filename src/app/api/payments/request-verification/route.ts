@@ -3,6 +3,8 @@ import crypto from "crypto";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
+import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
+import { APP_CONFIG } from "@/lib/config";
 
 interface PatientRef {
   id: string;
@@ -360,6 +362,24 @@ export async function POST(request: NextRequest) {
       });
     } catch (docEmailErr) {
       console.error("Error sending doctor notification email:", docEmailErr);
+    }
+
+    // 10. Automated WhatsApp Confirmation to Patient
+    if (patientPhone) {
+      try {
+        sendWhatsAppBookingConfirmation({
+          patientName,
+          patientPhone,
+          appointmentDate: appointment.appointment_date,
+          slotTime: appointment.slot_time,
+          googleMeetLink: meetLink,
+          bookingRef,
+          consultationFee: appointment.consultation_fee || APP_CONFIG.consultationFee,
+          preferredLanguage: language,
+        }).catch((waErr) => console.warn("[request-verification] WhatsApp dispatch warning:", waErr));
+      } catch (waSyncErr) {
+        console.warn("[request-verification] WhatsApp sync dispatch warning:", waSyncErr);
+      }
     }
 
     return NextResponse.json({
