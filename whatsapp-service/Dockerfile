@@ -27,7 +27,5 @@ RUN mkdir -p /app/auth_info_baileys
 
 EXPOSE 3001
 
-VOLUME ["/app/auth_info_baileys"]
-
 CMD ["node", "dist/index.js"]
 
