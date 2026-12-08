@@ -186,7 +186,7 @@ export default function BookingPage() {
             </nav>
             <h1 style={{ fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)", fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--color-charcoal)", marginBottom: "0.25rem" }}>{t.booking.title}</h1>
             <p style={{ color: "var(--color-charcoal-soft)", fontSize: "0.9rem" }}>
-              {isTibetan ? t.footer.doctorName : APP_CONFIG.doctor.name} · {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : APP_CONFIG.consultationFeeDisplay} · {isTibetan ? "སྐར་མ་ ༢༠ རིང་ Google Meet བརྒྱུད" : `${APP_CONFIG.appointmentDurationMinutes} minutes via Google Meet`}
+              {isTibetan ? t.footer.doctorName : APP_CONFIG.doctor.name} · {isTibetan ? "སྐར་མ་ ༢༠ རིང་ Google Meet བརྒྱུད" : `${APP_CONFIG.appointmentDurationMinutes} minutes via Google Meet`}
             </p>
           </div>
         </div>
@@ -1079,11 +1079,11 @@ function StepPatientDetails({ data, onDataChange, onBack, onNext }: { data: Pati
                     {isTibetan ? "ཕའམ་ཁྱིམ་ཚང་གི་གཙོ་འཛིན་ལ་དུས་ཚོད་མངགས་ཉོ་གནང་གི་ཡོད་དམ།" : "Booking for a Father or Head of the Family?"}
                   </span>
                   <span className="booking-subsidy-badge">
-                    {isTibetan ? "སྨན་པའི་རོགས་སྐྱོབ། · ₹༣༧༥" : `Clinical Subsidy · ${APP_CONFIG.familyHeadSubsidy.feeDisplay}`}
+                    {isTibetan ? "སྨན་པའི་རོགས་སྐྱོབ།" : `Clinical Subsidy · ${APP_CONFIG.familyHeadSubsidy.feeDisplay}`}
                   </span>
                 </label>
                 <p style={{ fontSize: "0.8125rem", color: "var(--color-charcoal-soft)", lineHeight: 1.5, margin: 0 }}>
-                  {isTibetan ? "སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས་མཆོག་གི་ལོ་མང་ཉམས་མྱོང་ནང་ཕ་དང་ཁྱིམ་ཚང་གི་གཙོ་འཛིན་རྣམས་ཀྱིས་ནད་རྟགས་ཚབས་ཆེན་མ་ཆགས་བར་དུ་སྨན་པར་བསྟེན་གཏུག་ཕྱིར་འགྱངས་བྱེད་ཀྱི་ཡོད་པས། སྔོན་ཚུད་ནས་སྨན་བཅོས་བསྟེན་གཏུག་ཐུབ་ཆེད་རིན་གོང་གཅོག་འཕྲི་གནང་ཡོད།" : `In Dr. Dhondup Tashi’s years of practice, fathers and family heads frequently delay medical attention until symptoms become severe. To encourage early evaluation, this consultation is subsidized (${APP_CONFIG.familyHeadSubsidy.feeDisplay} instead of ${APP_CONFIG.consultationFeeDisplay}).`}
+                  {isTibetan ? "སྨན་པ་དོན་གྲུབ་བཀྲ་ཤིས་མཆོག་གི་ལོ་མང་ཉམས་མྱོང་ནང་ཕ་དང་ཁྱིམ་ཚང་གི་གཙོ་འཛིན་རྣམས་ཀྱིས་ནད་རྟགས་ཚབས་ཆེན་མ་ཆགས་བར་དུ་སྨན་པར་བསྟེན་གཏུག་ཕྱིར་འགྱངས་བྱེད་ཀྱི་ཡོད་པས། སྔོན་ཚུད་ནས་སྨན་བཅོས་བསྟེན་གཏུག་ཐུབ་ཆེད་རིན་གོང་གཅོག་འཕྲི་གནང་ཡོད།" : "In Dr. Dhondup Tashi’s years of practice, fathers and family heads frequently delay medical attention until symptoms become severe. To encourage early evaluation, this consultation is subsidized."}
                 </p>
               </div>
             </div>
@@ -1521,12 +1521,11 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
     { label: "Format", value: "Online via Google Meet" },
     ...(patient.isFinancialAid
       ? [
-          { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
           {
-            label: "Community Care (100% Off)",
+            label: "Community Care",
             value: (
               <span style={{ color: "#065F46", fontWeight: 600 }}>
-                -{APP_CONFIG.consultationFeeDisplay} (Waived for Financial Hardship)
+                100% Fee Waiver (Financial Hardship)
               </span>
             ),
           },
@@ -1541,12 +1540,11 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
         ]
       : appliedCoupon === "ARVINDREDDYCHARITY"
       ? [
-          { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
           {
-            label: "Arvind Reddy Charity (100% Off)",
+            label: "Arvind Reddy Charity",
             value: (
               <span style={{ color: "#065F46", fontWeight: 600 }}>
-                -{APP_CONFIG.consultationFeeDisplay} (Fully Sponsored by Arvind Reddy Charity)
+                100% Sponsored Consultation
               </span>
             ),
           },
@@ -1561,12 +1559,11 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
         ]
       : patient.isFamilyHeadDiscount
         ? [
-          { label: "Standard fee", value: APP_CONFIG.consultationFeeDisplay },
           {
-            label: "Family Head Subsidy (50%)",
+            label: "Family Head Subsidy",
             value: (
               <span style={{ color: "var(--color-maroon)", fontWeight: 600 }}>
-                -{APP_CONFIG.familyHeadSubsidy.feeDisplay} (Dr. Tashi Community Initiative)
+                Dr. Tashi Community Initiative
               </span>
             ),
           },
@@ -1579,7 +1576,10 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
             ),
           },
         ]
-        : [{ label: "Consultation fee", value: APP_CONFIG.consultationFeeDisplay }]),
+        : [{
+            label: isTibetan ? "དངུལ་སྤྲོད་ཐབས་ལམ།" : "Payment",
+            value: isTibetan ? "རྗེས་མའི་གོ་རིམ་ནང་གསལ། (UPI QR)" : "Shown during payment (UPI QR)",
+          }]),
     { label: "Patient name", value: patient.fullName },
     ...(patient.mobileNumber ? [{ label: "Mobile", value: patient.mobileNumber }] : []),
     { label: "Email", value: patient.emailAddress },
@@ -1674,6 +1674,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.5rem",
               background: remainingSeconds < 60 ? "#FFEBEE" : "var(--color-cream-soft)",
               border: remainingSeconds < 60 ? "1px solid #FFCDD2" : "1px solid var(--color-border-soft)",
               borderRadius: "var(--radius-md)",
@@ -1841,8 +1843,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               fontSize: "0.875rem",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
-              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0, minWidth: "115px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0 }}>
                 Verified Recipient
               </span>
               <span style={{ fontWeight: 600, color: "var(--color-charcoal)", display: "flex", alignItems: "center", gap: "0.3rem", textAlign: "right" }}>
@@ -1853,8 +1855,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               </span>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", paddingTop: "0.4rem", borderTop: "1px dashed var(--color-border-soft)" }}>
-              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0, minWidth: "115px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", paddingTop: "0.4rem", borderTop: "1px dashed var(--color-border-soft)" }}>
+              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0 }}>
                 UPI ID (VPA)
               </span>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
@@ -1877,8 +1879,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", paddingTop: "0.4rem", borderTop: "1px dashed var(--color-border-soft)" }}>
-              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0, minWidth: "115px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", paddingTop: "0.4rem", borderTop: "1px dashed var(--color-border-soft)" }}>
+              <span style={{ color: "var(--color-charcoal-muted)", fontSize: "0.8125rem", flexShrink: 0 }}>
                 {isTibetan ? "མངགས་ཉོའི་ཨང་གྲངས།" : "Booking Reference"}
               </span>
               <span style={{ fontFamily: "monospace", fontWeight: 600, color: "var(--color-charcoal)", fontSize: "0.8125rem", textAlign: "right" }}>
@@ -1908,6 +1910,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "0.25rem",
                 }}
               >
                 <span>📱 Paying on this phone?</span>
@@ -2452,7 +2456,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
                   fontSize: "0.8125rem",
                   color: "var(--color-charcoal-muted)",
                   fontWeight: 500,
-                  minWidth: "130px",
+                  minWidth: "96px",
                   flexShrink: 0,
                 }}
               >
@@ -2631,6 +2635,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            flexWrap: "wrap",
             gap: "0.75rem",
           }}
         >
@@ -2671,7 +2676,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
         <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--color-charcoal)", marginBottom: "0.5rem" }}>
           Arvind Reddy Charity Care Voucher
         </div>
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           <input
             type="text"
             placeholder="Enter voucher code"
@@ -2682,7 +2687,8 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
             }}
             disabled={!!appliedCoupon}
             style={{
-              flex: 1,
+              flex: "1 1 160px",
+              minWidth: 0,
               padding: "0.55rem 0.85rem",
               borderRadius: "var(--radius-sm)",
               border: "1px solid var(--color-border)",
@@ -2782,10 +2788,10 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
         disabled={submitting}
         id="pay-btn"
       >
-        {submitting ? isEffectiveFree ? "Confirming your free consultation..." : "Generating payment request..." : isEffectiveFree ? "{t.booking.confirmFreeBtn}"
+        {submitting ? (isEffectiveFree ? "Confirming your free consultation..." : "Generating payment request...") : isEffectiveFree ? t.booking.confirmFreeBtn
             : APP_CONFIG.payment.mode === "upi_qr"
-              ? `Proceed to Pay via UPI QR — ${patient.isFamilyHeadDiscount ? APP_CONFIG.familyHeadSubsidy.feeDisplay : APP_CONFIG.consultationFeeDisplay}`
-              : `Proceed to Payment — ${patient.isFamilyHeadDiscount ? APP_CONFIG.familyHeadSubsidy.feeDisplay : APP_CONFIG.consultationFeeDisplay}`}
+              ? t.booking.proceedPayBtn
+              : "Proceed to Payment"}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           {isEffectiveFree ? (
             <polyline points="20 6 9 17 4 12" />
@@ -2803,6 +2809,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          flexWrap: "wrap",
           gap: "0.375rem",
         }}
       >
@@ -2810,7 +2817,7 @@ function StepReview({ slot, patient, onBack, onConfirmed, onCancelBooking, onUpd
           <span>🎉 Zero payment required · Direct Google Meet invite dispatched to your email</span>
         ) : (
           <>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" style={{ flexShrink: 0 }}>
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
@@ -2927,7 +2934,7 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
             borderRadius: "var(--radius-md)",
             padding: "1rem 1.25rem",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))",
             gap: "1rem",
             marginBottom: "1.5rem",
             border: "1px solid var(--color-border-soft)",
@@ -3060,7 +3067,7 @@ function StepConfirmed({ appointment, slot, patient }: { appointment: any; slot:
         <dl
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
             gap: "1rem",
             background: "var(--color-cream)",
             padding: "1.25rem",

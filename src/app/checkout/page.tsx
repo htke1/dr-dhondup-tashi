@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -415,8 +415,8 @@ export default function StandardCheckoutPage() {
                   >
                     Consultation Fee (INR)
                   </label>
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <div style={{ position: "relative", flex: 1 }}>
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <div style={{ position: "relative", flex: "1 1 160px", minWidth: 0 }}>
                       <span
                         style={{
                           position: "absolute",
@@ -436,7 +436,7 @@ export default function StandardCheckoutPage() {
                         step="1"
                         value={amountInRupees}
                         onChange={(e) => setAmountInRupees(Number(e.target.value))}
-                        className="input"
+                        className="form-input"
                         style={{ paddingLeft: "2rem", width: "100%", fontWeight: 600 }}
                         required
                       />
@@ -462,7 +462,7 @@ export default function StandardCheckoutPage() {
                   </span>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "1rem" }}>
                   <div>
                     <label
                       htmlFor="customer-name"
@@ -481,7 +481,7 @@ export default function StandardCheckoutPage() {
                       type="text"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="input"
+                      className="form-input"
                       style={{ width: "100%" }}
                       required
                     />
@@ -505,7 +505,7 @@ export default function StandardCheckoutPage() {
                       type="tel"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="input"
+                      className="form-input"
                       style={{ width: "100%" }}
                     />
                   </div>
@@ -529,7 +529,7 @@ export default function StandardCheckoutPage() {
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="input"
+                    className="form-input"
                     style={{ width: "100%" }}
                     required
                   />

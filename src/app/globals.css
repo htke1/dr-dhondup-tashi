@@ -80,6 +80,7 @@ html {
   font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -88,6 +89,7 @@ body {
   color: var(--color-charcoal-mid);
   line-height: 1.65;
   min-height: 100dvh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -299,7 +301,8 @@ p {
   color: var(--color-maroon);
 }
 
-.form-input {
+.form-input,
+.input {
   width: 100%;
   background: var(--color-cream-soft);
   border: 1.5px solid var(--color-border);
@@ -314,11 +317,13 @@ p {
   appearance: none;
 }
 
-.form-input::placeholder {
+.form-input::placeholder,
+.input::placeholder {
   color: var(--color-charcoal-muted);
 }
 
-.form-input:focus {
+.form-input:focus,
+.input:focus {
   outline: none;
   border-color: var(--color-maroon);
   box-shadow: 0 0 0 3px rgba(123,45,62,0.1);
@@ -432,7 +437,7 @@ p {
    ========================================================= */
 .stepper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0;
 }
 
@@ -442,7 +447,8 @@ p {
   align-items: center;
   gap: 0.25rem;
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .stepper-circle {
@@ -487,10 +493,11 @@ p {
 }
 
 .stepper-line {
-  flex: 1;
+  flex: 0.45 1 8px;
+  min-width: 6px;
   height: 1px;
   background: var(--color-border);
-  margin-bottom: 1.25rem;
+  margin-top: 1rem;
 }
 
 .stepper-line.done {
@@ -571,16 +578,24 @@ p {
   left: 0;
   right: 0;
   z-index: 40;
-  padding: 0.875rem 1.25rem;
-  background: rgba(250,247,242,0.95);
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(250,247,242,0.96);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid var(--color-border-soft);
+  display: none;
+}
+
+.mobile-nav-toggle-group {
   display: none;
 }
 
 @media (max-width: 767px) {
   .mobile-booking-cta {
     display: block;
+  }
+  .home-page-shell footer {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -609,9 +624,42 @@ p {
   .site-nav {
     margin-bottom: 0 !important;
   }
+  .site-nav-inner {
+    padding-block: 0.7rem !important;
+    gap: 0.5rem !important;
+  }
+  .site-nav-wordmark {
+    font-size: clamp(0.95rem, 3.8vw, 1.15rem) !important;
+    line-height: 1.25 !important;
+  }
+  .mobile-nav-toggle-group {
+    display: flex !important;
+  }
+  .section {
+    padding-block: var(--space-2xl);
+  }
+  .section-header {
+    margin-bottom: var(--space-xl);
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.35;
+  }
+  .btn-lg {
+    font-size: 0.96rem;
+    padding: 0.8125rem 1.25rem;
+    min-height: 50px;
+  }
   .hero-section {
-    padding-top: 1.5rem !important;
-    padding-bottom: 2.5rem !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 2.25rem !important;
+  }
+  .hero-eyebrow-text {
+    letter-spacing: 0.08em !important;
+    font-size: 0.7rem !important;
+    line-height: 1.4;
   }
   .desktop-nav {
     display: none !important;
@@ -631,13 +679,49 @@ p {
   }
   .hero-mobile-card {
     display: block !important;
-    margin-bottom: 1.5rem;
-    background: rgba(255,255,255,0.85);
+    margin-bottom: 1.25rem;
+    background: rgba(255,255,255,0.88);
     border: 1px solid var(--color-border-soft);
     border-radius: var(--radius-lg);
-    padding: 1rem 1.125rem;
+    padding: 0.875rem 1rem;
     backdrop-filter: blur(8px);
     box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch !important;
+    width: 100%;
+  }
+  .hero-cta-group .btn-primary,
+  .hero-cta-group .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+  .consult-bottom-banner {
+    padding: 1.125rem 1rem !important;
+  }
+  .consult-bottom-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .stepper-circle {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.75rem;
+  }
+  .stepper-line {
+    margin-top: 0.875rem;
+  }
+  .stepper-label {
+    font-size: 0.625rem;
+    line-height: 1.25;
+    word-break: break-word;
   }
 }
 
@@ -1308,7 +1392,10 @@ p {
 
   .booking-subsidy-badge {
     font-size: 0.65rem;
-    padding: 0.125rem 0.45rem;
+    padding: 0.15rem 0.5rem;
+    white-space: normal;
+    line-height: 1.35;
+    max-width: 100%;
   }
 }
 

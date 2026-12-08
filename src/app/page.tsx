@@ -10,14 +10,13 @@ import {
   ConsultationInfoSection,
 } from "@/components/HomeSections";
 import Link from "next/link";
-import { APP_CONFIG } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function HomePage() {
   const { isTibetan } = useLanguage();
 
   return (
-    <>
+    <div className="home-page-shell">
       <SiteNav />
 
       <main id="main-content">
@@ -53,7 +52,7 @@ export default function HomePage() {
             style={{ width: "100%", justifyContent: "center" }}
             id="mobile-sticky-book-btn"
           >
-            {isTibetan ? "དུས་ཚོད་མངགས་ཉོ། · ₹༧༥༠" : `Book an Appointment · ${APP_CONFIG.consultationFeeDisplay}`}
+            {isTibetan ? "དུས་ཚོད་མངགས་ཉོ།" : "Book an Appointment"}
           </Link>
           <Link
             href="/book?subsidy=financial-aid"
@@ -72,6 +71,6 @@ export default function HomePage() {
       </div>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

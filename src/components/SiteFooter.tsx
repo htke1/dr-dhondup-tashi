@@ -38,7 +38,7 @@ export default function SiteFooter() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
             gap: "2.5rem",
             marginBottom: "var(--space-3xl)",
           }}
@@ -196,7 +196,7 @@ export default function SiteFooter() {
               <br />
               {isTibetan ? "དགོང་དྲོ་ཆུ་ཚོད་ ༦:༣༠ ནས་ ༨:༣༠ བར (IST)" : "6:30 PM – 8:30 PM IST"}
               <br />
-              {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : `${APP_CONFIG.consultationFeeDisplay} per session`}
+              {isTibetan ? "སྐར་མ་ ༢༠ རིང་བསྟེན་གཏུག" : `${APP_CONFIG.appointmentDurationMinutes} minutes per session`}
             </p>
             <Link
               href="/book"

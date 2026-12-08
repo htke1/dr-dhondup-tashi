@@ -31,25 +31,28 @@ export default function SiteNav() {
 
       <div className="container">
         <div
+          className="site-nav-inner"
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             paddingBlock: "0.875rem",
-            gap: "1rem",
+            gap: "0.75rem",
           }}
         >
           {/* Wordmark */}
           <Link
             href="/"
+            className="site-nav-wordmark"
             style={{
               fontFamily: isTibetan ? "var(--font-tibetan), var(--font-serif)" : "var(--font-serif)",
-              fontSize: isTibetan ? "1.2rem" : "1.35rem",
+              fontSize: isTibetan ? "1.15rem" : "1.3rem",
               fontWeight: 700,
               color: "var(--color-maroon)",
               textDecoration: "none",
               letterSpacing: "-0.01em",
-              flexShrink: 0,
+              minWidth: 0,
+              lineHeight: 1.25,
             }}
             aria-label={`${t.hero.doctorName} — Home`}
           >
@@ -76,7 +79,7 @@ export default function SiteNav() {
           </div>
 
           {/* Mobile right items (compact switch + hamburger) */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }} className="mobile-nav-toggle-group">
+          <div style={{ alignItems: "center", gap: "0.45rem", flexShrink: 0 }} className="mobile-nav-toggle-group">
             <div className="mobile-lang-switch">
               <LanguageSwitch variant="compact" />
             </div>

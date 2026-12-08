@@ -32,10 +32,10 @@ export function HeroSection() {
             {/* Eyebrow */}
             <div
               style={{
-                display: "inline-flex",
+                display: "flex",
                 alignItems: "center",
                 gap: "0.5rem",
-                marginBottom: "1.25rem",
+                marginBottom: "1rem",
               }}
             >
               <span
@@ -44,17 +44,20 @@ export function HeroSection() {
                   height: "2px",
                   background: "var(--color-saffron)",
                   display: "inline-block",
+                  flexShrink: 0,
                 }}
                 aria-hidden="true"
               />
               <span
+                className="hero-eyebrow-text"
                 style={{
                   fontFamily: "var(--font-sans)",
                   fontSize: "0.75rem",
                   fontWeight: 700,
-                  letterSpacing: "0.15em",
+                  letterSpacing: "0.12em",
                   textTransform: "uppercase",
                   color: "var(--color-saffron)",
+                  minWidth: 0,
                 }}
               >
                 {t.hero.awardEyebrow}
@@ -63,72 +66,71 @@ export function HeroSection() {
 
             {/* Mobile-only compact doctor card (avatar + Instagram) */}
             <div className="hero-mobile-card">
-              <div style={{ display: "flex", alignItems: "center", gap: "1.125rem" }}>
-                {/* Circular avatar - enlarged */}
+              <div style={{ display: "flex", alignItems: "center", gap: "0.875rem" }}>
+                {/* Circular avatar */}
                 <div style={{
-                  width: "108px",
-                  height: "108px",
+                  width: "80px",
+                  height: "80px",
                   borderRadius: "50%",
                   overflow: "hidden",
                   flexShrink: 0,
-                  border: "3px solid rgba(123,45,62,0.25)",
+                  border: "2.5px solid rgba(123,45,62,0.25)",
                   boxShadow: "0 6px 18px rgba(123,45,62,0.18)",
                 }}>
                   <Image
                     src="/images/HomePagePicture.jpeg"
                     alt="Dr. Dhondup Tashi"
-                    width={108}
-                    height={108}
+                    width={80}
+                    height={80}
                     style={{ objectFit: "cover", objectPosition: "center top", width: "100%", height: "100%" }}
                   />
                 </div>
-                {/* Name */}
-                <div style={{ flex: 1, minWidth: 0 }}>
+                {/* Name + Instagram pill stacked cleanly */}
+                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.4rem" }}>
                   <p style={{
                     fontFamily: isTibetan ? "var(--font-tibetan)" : "var(--font-serif)",
                     fontWeight: 700,
-                    fontSize: isTibetan ? "1.25rem" : "1.45rem",
+                    fontSize: isTibetan ? "1.15rem" : "1.35rem",
                     color: "var(--color-maroon)",
                     lineHeight: isTibetan ? 1.4 : 1.2,
                     margin: 0,
                     letterSpacing: isTibetan ? "0.01em" : "-0.01em",
+                    wordBreak: "break-word",
                   }}>
                     {isTibetan ? t.hero.doctorName : "Dr. Dhun Tashi"}
                   </p>
+                  <a
+                    href="https://www.instagram.com/dr_dhun_tashi/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.35rem",
+                      textDecoration: "none",
+                      background: "linear-gradient(135deg, #fdf0f8, #fff5f0)",
+                      border: "1.5px solid rgba(188,24,136,0.3)",
+                      borderRadius: "var(--radius-full)",
+                      padding: "0.3rem 0.7rem",
+                      boxShadow: "0 2px 8px rgba(188,24,136,0.12)",
+                    }}
+                    aria-label="Follow on Instagram"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="ig-mob-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#f09433" />
+                          <stop offset="50%" stopColor="#dc2743" />
+                          <stop offset="100%" stopColor="#bc1888" />
+                        </linearGradient>
+                      </defs>
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="url(#ig-mob-grad)" strokeWidth="1.75" />
+                      <circle cx="12" cy="12" r="4.5" stroke="url(#ig-mob-grad)" strokeWidth="1.75" />
+                      <circle cx="17.5" cy="6.5" r="1.2" fill="url(#ig-mob-grad)" />
+                    </svg>
+                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#bc1888" }}>Follow @dr_dhun_tashi</span>
+                  </a>
                 </div>
-                {/* Instagram pill */}
-                <a
-                  href="https://www.instagram.com/dr_dhun_tashi/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                    textDecoration: "none",
-                    background: "linear-gradient(135deg, #fdf0f8, #fff5f0)",
-                    border: "1.5px solid rgba(188,24,136,0.3)",
-                    borderRadius: "var(--radius-full)",
-                    padding: "0.45rem 0.85rem",
-                    flexShrink: 0,
-                    boxShadow: "0 2px 8px rgba(188,24,136,0.12)",
-                  }}
-                  aria-label="Follow on Instagram"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="ig-mob-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#f09433" />
-                        <stop offset="50%" stopColor="#dc2743" />
-                        <stop offset="100%" stopColor="#bc1888" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="url(#ig-mob-grad)" strokeWidth="1.75" />
-                    <circle cx="12" cy="12" r="4.5" stroke="url(#ig-mob-grad)" strokeWidth="1.75" />
-                    <circle cx="17.5" cy="6.5" r="1.2" fill="url(#ig-mob-grad)" />
-                  </svg>
-                  <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#bc1888" }}>Follow</span>
-                </a>
               </div>
             </div>
 
@@ -193,32 +195,33 @@ export function HeroSection() {
               {t.hero.tagline}
             </p>
 
-            {/* Fee + duration badges */}
+            {/* Timing + duration + video badges */}
             <div
               style={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: "0.75rem",
-                marginBottom: "2rem",
+                gap: "0.5rem",
+                marginBottom: "1.75rem",
               }}
             >
-              <span className="badge badge-maroon" style={{ fontSize: "0.85rem", padding: "0.35rem 0.85rem" }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/>
-                  <line x1="12" y1="8" x2="12" y2="12"/>
-                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+              <span className="badge badge-maroon" style={{ fontSize: "0.8125rem", padding: "0.35rem 0.75rem" }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
                 </svg>
-                {isTibetan ? "ཐེངས་རེར་ ₹༧༥༠" : `${APP_CONFIG.consultationFeeDisplay} per consultation`}
+                {t.hero.timingBadge}
               </span>
-              <span className="badge badge-saffron" style={{ fontSize: "0.85rem", padding: "0.35rem 0.85rem" }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+              <span className="badge badge-saffron" style={{ fontSize: "0.8125rem", padding: "0.35rem 0.75rem" }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <circle cx="12" cy="12" r="10"/>
                   <polyline points="12 6 12 12 16 14"/>
                 </svg>
                 {isTibetan ? "སྐར་མ་ ༢༠ རིང་" : `${APP_CONFIG.appointmentDurationMinutes} minutes`}
               </span>
-              <span className="badge badge-saffron" style={{ fontSize: "0.85rem", padding: "0.35rem 0.85rem" }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+              <span className="badge badge-saffron" style={{ fontSize: "0.8125rem", padding: "0.35rem 0.75rem" }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <polygon points="23 7 16 12 23 17 23 7"/>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
@@ -227,9 +230,9 @@ export function HeroSection() {
             </div>
 
             {/* CTAs */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", alignItems: "center" }}>
+            <div className="hero-cta-group" style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
               <Link href="/book" className="btn btn-primary btn-lg" id="hero-book-btn">
-                {isTibetan ? "དུས་ཚོད་མངགས་ཉོ། · ₹༧༥༠" : "Book a Consultation"}
+                {t.hero.bookCta}
               </Link>
               <Link
                 href="/book?subsidy=financial-aid"
@@ -256,18 +259,19 @@ export function HeroSection() {
             {/* Trust note */}
             <p
               style={{
-                marginTop: "1.5rem",
+                marginTop: "1.25rem",
                 fontSize: "0.8125rem",
                 color: "var(--color-charcoal-muted)",
                 display: "flex",
-                alignItems: "center",
-                gap: "0.375rem",
+                alignItems: "flex-start",
+                gap: "0.4rem",
+                lineHeight: 1.5,
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.2rem" }}>
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              {t.hero.trustNote}
+              <span>{t.hero.trustNote}</span>
             </p>
           </div>
 
@@ -513,8 +517,8 @@ export function ConsultForSection() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
-            gap: "1.5rem",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+            gap: "1.25rem",
           }}
         >
           {consultAreas.map((area, i) => (
@@ -531,7 +535,7 @@ export function ConsultForSection() {
               }}
             >
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
                   <div
                     style={{
                       width: "44px",
@@ -605,8 +609,9 @@ export function ConsultForSection() {
 
         {/* Bottom Banner */}
         <div
+          className="consult-bottom-banner"
           style={{
-            marginTop: "3rem",
+            marginTop: "2.5rem",
             background: "var(--color-maroon-muted)",
             border: "1px solid rgba(123, 45, 62, 0.2)",
             borderRadius: "var(--radius-lg)",
@@ -618,16 +623,16 @@ export function ConsultForSection() {
             gap: "1.25rem",
           }}
         >
-          <div>
+          <div style={{ flex: "1 1 260px", minWidth: 0 }}>
             <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", color: "var(--color-maroon)", margin: 0 }}>
               Need a consultation for another medical concern or second opinion?
             </h4>
             <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", margin: "0.25rem 0 0 0" }}>
-              You can provide your specific symptoms or recent lab reports during the 3-step booking process.
+              You can provide your specific symptoms or recent lab reports during the booking process.
             </p>
           </div>
-          <Link href="/book" className="btn btn-primary" style={{ whiteSpace: "nowrap" }}>
-            Book Consultation &middot; {APP_CONFIG.consultationFeeDisplay}
+          <Link href="/book" className="btn btn-primary consult-bottom-cta">
+            {isTibetan ? t.hero.bookCta : "Book Consultation"}
           </Link>
         </div>
       </div>
@@ -643,9 +648,8 @@ export function HowItWorksSection() {
   const steps = [
     {
       number: "01",
-      title: "Select a date & time",
-      description:
-        "Choose an available slot between 6:30 PM – 8:30 PM IST. Bookings close at 6:00 PM IST daily.",
+      title: t.howItWorks.step1Title,
+      description: t.howItWorks.step1Desc,
       icon: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -657,9 +661,8 @@ export function HowItWorksSection() {
     },
     {
       number: "02",
-      title: "Enter details & pay",
-      description:
-        `Provide your symptoms or medical reason and keep related reports ready as a picture or PDF. Choose your preferred language (Tibetan, English, Ladakhi, or Lahual-Spiti) and complete payment (${APP_CONFIG.consultationFeeDisplay} standard, or ${APP_CONFIG.familyHeadSubsidy.feeDisplay} clinical subsidy for fathers & family heads).`,
+      title: t.howItWorks.step2Title,
+      description: t.howItWorks.step2Desc,
       icon: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
@@ -669,9 +672,8 @@ export function HowItWorksSection() {
     },
     {
       number: "03",
-      title: "Join Google Meet video call",
-      description:
-        "Receive an instant confirmation email with your dedicated Google Meet link and appointment instructions. Join from your phone, tablet, or laptop.",
+      title: t.howItWorks.step3Title,
+      description: t.howItWorks.step3Desc,
       icon: (
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <polygon points="23 7 16 12 23 17 23 7"/>
@@ -702,7 +704,7 @@ export function HowItWorksSection() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
             gap: "1.5rem",
           }}
         >
@@ -758,9 +760,9 @@ export function HowItWorksSection() {
           ))}
         </div>
 
-        <div style={{ textAlign: "center", marginTop: "3rem" }}>
+        <div style={{ textAlign: "center", marginTop: "2.5rem" }}>
           <Link href="/book" className="btn btn-primary btn-lg" id="how-book-btn">
-            Book an Appointment &middot; {APP_CONFIG.consultationFeeDisplay}
+            {isTibetan ? t.hero.bookCta : "Book an Appointment"}
           </Link>
         </div>
       </div>
@@ -973,6 +975,7 @@ export function AboutSection() {
                 marginTop: "1.5rem",
                 display: "flex",
                 alignItems: "center",
+                flexWrap: "wrap",
                 gap: "0.75rem",
                 background: "linear-gradient(135deg, #fdf6ef 0%, #fef3f0 100%)",
                 border: "1px solid rgba(196,127,58,0.25)",
@@ -1066,12 +1069,13 @@ export function ConsultationInfoSection() {
       ),
     },
     {
-      label: "Consultation Fee",
-      value: `${APP_CONFIG.consultationFeeDisplay} INR per session`,
+      label: t.pricing.languageLabel,
+      value: t.pricing.languageValue,
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <line x1="12" y1="1" x2="12" y2="23"/>
-          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
       ),
     },
@@ -1107,7 +1111,7 @@ export function ConsultationInfoSection() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
             gap: "1.25rem",
             marginBottom: "3rem",
           }}
@@ -1273,9 +1277,9 @@ export function ConsultationInfoSection() {
         </div>
         )}
 
-        <div style={{ textAlign: "center", marginTop: "2.5rem", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
+        <div className="hero-cta-group" style={{ textAlign: "center", marginTop: "2.5rem", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
           <Link href="/book" className="btn btn-primary btn-lg" id="consult-book-btn">
-            Book a Consultation &middot; {APP_CONFIG.consultationFeeDisplay}
+            {t.hero.bookCta}
           </Link>
           <Link
             href="/book?subsidy=financial-aid"
@@ -1292,7 +1296,7 @@ export function ConsultationInfoSection() {
             }}
           >
             <span aria-hidden="true">🤝</span>
-            <span>Free Consultation (Financially Challenged &amp; Poor)</span>
+            <span>{isTibetan ? "དཔལ་འབྱོར་དཀའ་ངལ་ཅན་ལ་རིན་མེད་སྨན་བཅོས། (₹༠)" : "Free Consultation (Financially Challenged & Poor)"}</span>
           </Link>
         </div>
       </div>

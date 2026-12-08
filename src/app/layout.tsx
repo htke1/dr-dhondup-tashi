@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     url: APP_CONFIG.site.url,
     siteName: APP_CONFIG.site.name,
     title: APP_CONFIG.site.name,
-    description: `${APP_CONFIG.site.tagline} Book a 20-minute online consultation for ${APP_CONFIG.consultationFeeDisplay}.`,
+    description: `${APP_CONFIG.site.tagline} Book a 20-minute online consultation via Google Meet.`,
   },
   robots: {
     index: true,
