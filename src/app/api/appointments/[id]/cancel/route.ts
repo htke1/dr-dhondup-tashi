@@ -4,6 +4,7 @@ import { APP_CONFIG } from "@/lib/config";
 import { deleteGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendCancellationEmail } from "@/lib/email";
 import { getRazorpayClient, isRazorpayConfigured } from "@/lib/razorpay";
+import { formatFeeINR, getConsultationFeeINR } from "@/lib/clinic-settings";
 
 export async function POST(
   request: NextRequest,
@@ -84,13 +85,14 @@ export async function POST(
     }
 
     // 4. Initiate Razorpay refund if eligible
+    const resolvedFee = apt.consultation_fee ?? (await getConsultationFeeINR());
     let refundProcessed = false;
     if (isRefundEligible && apt.razorpay_payment_id && isRazorpayConfigured()) {
       try {
         const razorpay = getRazorpayClient();
         if (razorpay) {
           await razorpay.payments.refund(apt.razorpay_payment_id, {
-            amount: (apt.consultation_fee || APP_CONFIG.consultationFee) * 100, // paise
+            amount: resolvedFee * 100, // paise
             notes: {
               appointmentId: apt.id,
               reason: "Cancelled >48h before consultation",
@@ -137,7 +139,7 @@ export async function POST(
         appointmentDate: apt.appointment_date,
         slotTime: apt.slot_time,
         isRefundEligible,
-        refundAmount: isRefundEligible ? apt.consultation_fee || APP_CONFIG.consultationFee : 0,
+        refundAmount: isRefundEligible ? resolvedFee : 0,
       });
     }
 
@@ -146,7 +148,7 @@ export async function POST(
       message: isPendingHold
         ? "Reservation cancelled. Your reserved slot has been released."
         : isRefundEligible
-        ? `Appointment cancelled. Full refund of ${APP_CONFIG.consultationFeeDisplay} initiated.`
+        ? `Appointment cancelled. Full refund of ${formatFeeINR(resolvedFee)} initiated.`
         : `Appointment cancelled. Cancellations within ${APP_CONFIG.cancellationRefundHours} hours are non-refundable per policy.`,
       isRefundEligible,
       hoursRemaining: Math.round(hoursRemaining * 10) / 10,

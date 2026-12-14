@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/auth";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { SETTINGS_OVERRIDE_DATE } from "@/lib/clinic-settings";
 
 export async function GET() {
   const isAuthed = await isAuthenticatedAdmin();
@@ -13,6 +14,7 @@ export async function GET() {
     const { data, error } = await supabase
       .from("schedule_overrides")
       .select("*")
+      .neq("override_date", SETTINGS_OVERRIDE_DATE)
       .order("override_date", { ascending: true });
 
     if (error) throw error;
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     const { date, reason, isAvailable } = await request.json();
 
-    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date === SETTINGS_OVERRIDE_DATE) {
       return NextResponse.json({ error: "Invalid date format." }, { status: 400 });
     }
 
@@ -80,7 +82,7 @@ export async function DELETE(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date");
 
-  if (!date) {
+  if (!date || date === SETTINGS_OVERRIDE_DATE) {
     return NextResponse.json({ error: "Date parameter required." }, { status: 400 });
   }
 

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyRazorpaySignature, isRazorpayConfigured } from "@/lib/razorpay";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import { APP_CONFIG } from "@/lib/config";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
 import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
+import { getConsultationFeeINR } from "@/lib/clinic-settings";
 
 export async function POST(request: NextRequest) {
   try {
@@ -177,6 +177,8 @@ export async function POST(request: NextRequest) {
       console.error("Non-fatal email dispatch error:", emailErr);
     }
 
+    const fallbackFee = appointmentData?.consultation_fee ?? (await getConsultationFeeINR());
+
     // Non-blocking automated WhatsApp confirmation
     if (patientPhone) {
       sendWhatsAppBookingConfirmation({
@@ -186,7 +188,7 @@ export async function POST(request: NextRequest) {
         slotTime,
         googleMeetLink: meetLink,
         bookingRef: appointmentId?.slice(0, 8)?.toUpperCase(),
-        consultationFee: appointmentData?.consultation_fee || APP_CONFIG.consultationFee,
+        consultationFee: fallbackFee,
         preferredLanguage,
       }).catch((waErr) => console.warn("WhatsApp notification error:", waErr));
     }
@@ -196,7 +198,7 @@ export async function POST(request: NextRequest) {
       appointment_date: appointmentDate,
       slot_time: slotTime,
       status: "confirmed",
-      consultation_fee: APP_CONFIG.consultationFee,
+      consultation_fee: fallbackFee,
       google_meet_link: meetLink,
       google_calendar_event_id: calendarEventId,
       razorpay_payment_id: razorpayPaymentId,

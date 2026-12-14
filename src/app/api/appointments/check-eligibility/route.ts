@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { APP_CONFIG } from "@/lib/config";
+import { formatFeeINR, getConsultationFeeINR } from "@/lib/clinic-settings";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,8 +14,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const standardFee = APP_CONFIG.consultationFee;
-    const standardFeeDisplay = APP_CONFIG.consultationFeeDisplay;
+    const standardFee = await getConsultationFeeINR();
+    const standardFeeDisplay = formatFeeINR(standardFee);
 
     if (isFinancialAid) {
       return NextResponse.json({

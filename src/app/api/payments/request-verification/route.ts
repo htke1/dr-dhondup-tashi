@@ -4,7 +4,7 @@ import { getAdminSupabase } from "@/lib/supabase/admin";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
 import { sendWhatsAppBookingConfirmation } from "@/lib/whatsapp";
-import { APP_CONFIG } from "@/lib/config";
+import { getConsultationFeeINR } from "@/lib/clinic-settings";
 
 interface PatientRef {
   id: string;
@@ -374,7 +374,7 @@ export async function POST(request: NextRequest) {
           slotTime: appointment.slot_time,
           googleMeetLink: meetLink,
           bookingRef,
-          consultationFee: appointment.consultation_fee || APP_CONFIG.consultationFee,
+          consultationFee: appointment.consultation_fee ?? (await getConsultationFeeINR()),
           preferredLanguage: language,
         }).catch((waErr) => console.warn("[request-verification] WhatsApp dispatch warning:", waErr));
       } catch (waSyncErr) {

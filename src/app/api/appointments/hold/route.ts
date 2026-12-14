@@ -4,6 +4,7 @@ import { createBookingHoldSchema } from "@/lib/validations/booking";
 import { validateBookingTiming } from "@/lib/schedule";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { APP_CONFIG } from "@/lib/config";
+import { getConsultationFeeINR } from "@/lib/clinic-settings";
 import { checkFirstConsultationEligibility } from "@/lib/patient-eligibility";
 import { createGoogleCalendarEvent } from "@/lib/google-calendar";
 import { sendBookingConfirmationEmail, sendDoctorNotificationEmail } from "@/lib/email";
@@ -45,12 +46,13 @@ export async function POST(request: NextRequest) {
     // 2. Server-side check: Only Financial Aid or sponsored charity coupon is free (₹0).
     const eligibility = await checkFirstConsultationEligibility(name, phone, email);
     const isFirstFree = isFinancialAidBooking || isCouponFree;
+    const standardFee = isFirstFree ? 0 : await getConsultationFeeINR();
 
     const consultationFee = isFirstFree
       ? 0
       : isFamilyHeadDiscount && APP_CONFIG.familyHeadSubsidy.enabled
         ? APP_CONFIG.familyHeadSubsidy.fee
-        : APP_CONFIG.consultationFee;
+        : standardFee;
 
     // 3. Server-side timing rules (6 PM cutoff, past date check, 14-day limit)
     const timingCheck = validateBookingTiming(appointmentDate, slotTime);

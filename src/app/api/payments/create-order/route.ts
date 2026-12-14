@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRazorpayClient, isRazorpayConfigured } from "@/lib/razorpay";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { APP_CONFIG } from "@/lib/config";
+import { getConsultationFeeINR } from "@/lib/clinic-settings";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let amountInPaise = APP_CONFIG.consultationFeeINR * 100; // default 80000 paise = ₹800 INR
+    let amountInPaise = (await getConsultationFeeINR()) * 100;
 
     // Connect to Supabase to verify hold is still valid and fetch fee
     try {

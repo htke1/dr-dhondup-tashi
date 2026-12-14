@@ -110,6 +110,16 @@ export default function AdminDashboardPage() {
   const [todayStr, setTodayStr] = useState("");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
+  // Consultation Fee Settings & 4-Digit PIN State
+  const [currentFee, setCurrentFee] = useState<number>(APP_CONFIG.consultationFee);
+  const [feeInput, setFeeInput] = useState<string>(String(APP_CONFIG.consultationFee));
+  const [pinConfigured, setPinConfigured] = useState<boolean>(true);
+  const [feeError, setFeeError] = useState<string | null>(null);
+  const [showFeePinModal, setShowFeePinModal] = useState<boolean>(false);
+  const [feePinInput, setFeePinInput] = useState<string>("");
+  const [feePinError, setFeePinError] = useState<string | null>(null);
+  const [savingFee, setSavingFee] = useState<boolean>(false);
+
   // PWA & Mobile Web App State
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isIos, setIsIos] = useState(false);
@@ -155,12 +165,30 @@ export default function AdminDashboardPage() {
     }
   }, [router]);
 
+  // Fetch dynamic consultation fee setting
+  const loadFeeSetting = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/settings/fee");
+      if (res.status === 401) return;
+      const data = await res.json();
+      if (typeof data.consultationFee === "number") {
+        setCurrentFee(data.consultationFee);
+        setFeeInput((prev) => (showFeePinModal ? prev : String(data.consultationFee)));
+      }
+      if (typeof data.pinConfigured === "boolean") {
+        setPinConfigured(data.pinConfigured);
+      }
+    } catch (err) {
+      console.error("Failed to load fee setting:", err);
+    }
+  }, [showFeePinModal]);
+
   // Master refresh function
   const refreshAll = useCallback(
     async (silent = false) => {
       if (!silent) setSyncingNow(true);
       try {
-        await Promise.all([loadAppointments(), loadOverrides()]);
+        await Promise.all([loadAppointments(), loadOverrides(), loadFeeSetting()]);
         const now = new Date();
         setLastSyncedAt(
           now.toLocaleTimeString("en-IN", {
@@ -173,7 +201,7 @@ export default function AdminDashboardPage() {
         if (!silent) setSyncingNow(false);
       }
     },
-    [loadAppointments, loadOverrides]
+    [loadAppointments, loadOverrides, loadFeeSetting]
   );
 
   // PWA Service Worker Registration & Installation Prompt Handler
@@ -568,6 +596,58 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleRequestFeeChange = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeeError(null);
+    const parsed = Number(feeInput);
+    if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+      setFeeError("Consultation fee must be a whole number in INR.");
+      return;
+    }
+    if (parsed < 400 || parsed > 1200) {
+      setFeeError("Consultation fee must be between ₹400 and ₹1,200.");
+      return;
+    }
+    setFeePinInput("");
+    setFeePinError(null);
+    setShowFeePinModal(true);
+  };
+
+  const handleConfirmFeeWithPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeePinError(null);
+    if (!/^\d{4}$/.test(feePinInput.trim())) {
+      setFeePinError("Please enter a valid 4-digit numeric PIN.");
+      return;
+    }
+    setSavingFee(true);
+    try {
+      const res = await fetch("/api/admin/settings/fee", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          consultationFee: Number(feeInput),
+          pin: feePinInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeePinError(data.error || "Failed to update consultation fee.");
+        return;
+      }
+      setCurrentFee(data.consultationFee);
+      setFeeInput(String(data.consultationFee));
+      setShowFeePinModal(false);
+      setFeePinInput("");
+      setActionSuccessNotice(data.message || `Consultation fee updated to ₹${data.consultationFee}.`);
+      setTimeout(() => setActionSuccessNotice(null), 5000);
+    } catch {
+      setFeePinError("Network error updating consultation fee.");
+    } finally {
+      setSavingFee(false);
+    }
+  };
+
   const todayCount = appointments.filter((a) => a.appointment_date === todayStr && a.status !== "cancelled").length;
   const confirmedCount = appointments.filter((a) => a.status === "confirmed").length;
   const completedCount = appointments.filter((a) => a.status === "completed").length;
@@ -951,6 +1031,30 @@ export default function AdminDashboardPage() {
             </span>
             <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-soft)" }}>Vacations / hospital duty</span>
           </div>
+
+          <div
+            onClick={() => setActiveTab("schedule")}
+            className="card card-padded"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.25rem",
+              cursor: "pointer",
+              border: activeTab === "schedule" ? "2px solid var(--color-maroon)" : "1px solid var(--color-border-soft)",
+              transition: "all 0.2s ease",
+            }}
+            role="button"
+            tabIndex={0}
+            title="Click to change consultation fee"
+          >
+            <span style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "var(--color-charcoal-muted)", fontWeight: 600 }}>
+              Consultation Fee (Tap to Edit)
+            </span>
+            <span style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", color: "var(--color-maroon)", fontWeight: 600 }}>
+              ₹{currentFee.toLocaleString("en-IN")}
+            </span>
+            <span style={{ fontSize: "0.75rem", color: "var(--color-charcoal-soft)" }}>Range: ₹400 – ₹1,200 · PIN required</span>
+          </div>
         </div>
 
         {/* Tabs */}
@@ -981,7 +1085,7 @@ export default function AdminDashboardPage() {
             role="tab"
             aria-selected={activeTab === "schedule"}
           >
-            Blocked Dates & Availability
+            Schedule &amp; Fee Settings
           </button>
         </div>
 
@@ -1418,9 +1522,105 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 2: SCHEDULE OVERRIDES / BLOCK DATES */}
+        {/* TAB 2: SCHEDULE OVERRIDES / BLOCK DATES & CONSULTATION FEE */}
         {activeTab === "schedule" && (
-          <div className="admin-schedule-grid">
+          <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+            {/* Consultation Fee Control Card */}
+            <div className="card card-padded">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
+                <div>
+                  <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", margin: "0 0 0.25rem" }}>
+                    Consultation Fee Settings
+                  </h2>
+                  <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", margin: 0 }}>
+                    Set the consultation amount charged during patient payment (allowed range: <strong>₹400 – ₹1,200</strong>). A 4-digit PIN is required to save changes.
+                  </p>
+                </div>
+                <span
+                  style={{
+                    background: "var(--color-maroon-muted)",
+                    color: "var(--color-maroon)",
+                    fontWeight: 700,
+                    fontSize: "0.95rem",
+                    padding: "0.4rem 0.9rem",
+                    borderRadius: "var(--radius-full)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Current: ₹{currentFee.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              {!pinConfigured && (
+                <div
+                  style={{
+                    background: "#FFF8E1",
+                    border: "1px solid #FFE082",
+                    borderRadius: "var(--radius-sm)",
+                    padding: "0.75rem 1rem",
+                    fontSize: "0.8125rem",
+                    color: "#8D6E63",
+                    marginBottom: "1rem",
+                  }}
+                  role="alert"
+                >
+                  <strong>Setup Notice:</strong> <code>ADMIN_FEE_PIN</code> is not configured on the server yet. Add a 4-digit <code>ADMIN_FEE_PIN</code> environment variable in Vercel to authorize fee updates.
+                </div>
+              )}
+
+              {feeError && (
+                <div
+                  style={{
+                    background: "#FFEBEE",
+                    border: "1px solid #FFCDD2",
+                    borderRadius: "var(--radius-sm)",
+                    padding: "0.625rem 0.875rem",
+                    fontSize: "0.8125rem",
+                    color: "#C62828",
+                    marginBottom: "1rem",
+                  }}
+                  role="alert"
+                >
+                  ⚠️ {feeError}
+                </div>
+              )}
+
+              <form onSubmit={handleRequestFeeChange} style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "flex-end" }}>
+                <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+                  <label
+                    htmlFor="admin-consultation-fee"
+                    style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}
+                  >
+                    New Consultation Amount (₹400 – ₹1,200 INR)
+                  </label>
+                  <input
+                    id="admin-consultation-fee"
+                    type="number"
+                    min={400}
+                    max={1200}
+                    step={1}
+                    value={feeInput}
+                    onChange={(e) => {
+                      setFeeInput(e.target.value);
+                      if (feeError) setFeeError(null);
+                    }}
+                    required
+                    className="input"
+                    style={{ width: "100%", fontWeight: 600 }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  id="admin-change-fee-btn"
+                  style={{ justifyContent: "center" }}
+                >
+                  Update Fee (PIN Required)
+                </button>
+              </form>
+            </div>
+
+            <div className="admin-schedule-grid">
             {/* Form to block date */}
             <div className="card card-padded">
               <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", marginBottom: "0.5rem" }}>
@@ -1524,6 +1724,7 @@ export default function AdminDashboardPage() {
                 </div>
               )}
             </div>
+          </div>
           </div>
         )}
       </main>
@@ -1875,6 +2076,132 @@ export default function AdminDashboardPage() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4-DIGIT PIN CONFIRMATION MODAL FOR FEE CHANGE */}
+      {showFeePinModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.55)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1rem",
+            zIndex: 60,
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fee-pin-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingFee) {
+              setShowFeePinModal(false);
+            }
+          }}
+        >
+          <div
+            className="card card-padded"
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              background: "var(--color-cream)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
+              <h3 id="fee-pin-modal-title" style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", margin: 0 }}>
+                Enter 4-Digit Security PIN
+              </h3>
+              <button
+                type="button"
+                onClick={() => !savingFee && setShowFeePinModal(false)}
+                className="btn btn-ghost btn-sm"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p style={{ fontSize: "0.875rem", color: "var(--color-charcoal-soft)", marginBottom: "1rem" }}>
+              Confirm changing consultation fee from <strong>₹{currentFee.toLocaleString("en-IN")}</strong> to{" "}
+              <strong style={{ color: "var(--color-maroon)" }}>₹{Number(feeInput).toLocaleString("en-IN")}</strong>.
+            </p>
+
+            {feePinError && (
+              <div
+                style={{
+                  background: "#FFEBEE",
+                  border: "1px solid #FFCDD2",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "0.625rem 0.875rem",
+                  fontSize: "0.8125rem",
+                  color: "#C62828",
+                  marginBottom: "1rem",
+                }}
+                role="alert"
+              >
+                ⚠️ {feePinError}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmFeeWithPin} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div>
+                <label
+                  htmlFor="admin-fee-pin-input"
+                  style={{ display: "block", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.375rem" }}
+                >
+                  4-Digit Admin PIN
+                </label>
+                <input
+                  id="admin-fee-pin-input"
+                  type="password"
+                  inputMode="numeric"
+                  pattern="\d{4}"
+                  maxLength={4}
+                  autoComplete="one-time-code"
+                  autoFocus
+                  placeholder="••••"
+                  value={feePinInput}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    setFeePinInput(digitsOnly);
+                    if (feePinError) setFeePinError(null);
+                  }}
+                  required
+                  className="input"
+                  style={{
+                    width: "100%",
+                    textAlign: "center",
+                    fontSize: "1.5rem",
+                    letterSpacing: "0.5em",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowFeePinModal(false)}
+                  className="btn btn-secondary"
+                  disabled={savingFee}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingFee || feePinInput.length !== 4}
+                  id="confirm-fee-pin-btn"
+                >
+                  {savingFee ? "Saving..." : "Confirm & Save"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

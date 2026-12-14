@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { APP_CONFIG } from "@/lib/config";
+import { getConsultationFeeINR } from "@/lib/clinic-settings";
 import { createVerifiedUpiPayment, isValidVpa, isValidRecipientName } from "@/lib/upi";
 
 /**
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. Fetch appointment from database to get trusted fee
-    let consultationFee = APP_CONFIG.consultationFee;
+    let consultationFee = await getConsultationFeeINR();
 
     try {
       const supabase = getAdminSupabase();
